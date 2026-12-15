@@ -13,10 +13,10 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AppShell } from '../components/AppShell';
 import { useUnjverse } from '../context/UnjverseContext';
 import { Ticket } from '../types/unjverse';
 import { formatFullIndonesianDate, formatRupiah, isValidEmail } from '../utils/formatters';
+import { subViewVariants } from '../utils/motion';
 
 type CheckoutStep = 'select' | 'checkout' | 'payment' | 'success';
 
@@ -59,44 +59,40 @@ export const CheckoutPage: React.FC = () => {
 
   if (!event) {
     return (
-      <AppShell>
-        <div className="bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200">
-          <h1 className="font-display font-bold text-xl text-[#0B2E22]">
-            Event tidak ditemukan
-          </h1>
-          <Link
-            to="/"
-            className="inline-block px-5 py-2.5 rounded-xl bg-[#085E45] text-white text-sm font-bold"
-          >
-            Kembali ke Beranda
-          </Link>
-        </div>
-      </AppShell>
+      <div className="bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200">
+        <h1 className="font-display font-bold text-xl text-[#0B2E22]">
+          Event tidak ditemukan
+        </h1>
+        <Link
+          to="/"
+          className="inline-block px-5 py-2.5 rounded-xl bg-[#085E45] text-white text-sm font-bold"
+        >
+          Kembali ke Beranda
+        </Link>
+      </div>
     );
   }
 
   if (isOrganizer || !isVisitor) {
     return (
-      <AppShell>
-        <div className="max-w-lg mx-auto bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200 shadow-xs">
-          <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-            <ShieldAlert className="w-7 h-7" />
-          </div>
-          <h1 className="font-display font-extrabold text-xl text-[#0B2E22]">
-            Akses Pembelian Tiket Terbatas
-          </h1>
-          <p className="text-sm text-slate-600">
-            Fitur pembelian tiket hanya tersedia untuk akun Pengunjung. Akun
-            Penyelenggara hanya digunakan untuk mengelola event dan press release.
-          </p>
-          <Link
-            to="/"
-            className="inline-block px-5 py-3 rounded-xl bg-[#085E45] text-white text-sm font-bold"
-          >
-            Kembali ke Beranda
-          </Link>
+      <div className="max-w-lg mx-auto bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200 shadow-xs">
+        <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+          <ShieldAlert className="w-7 h-7" />
         </div>
-      </AppShell>
+        <h1 className="font-display font-extrabold text-xl text-[#0B2E22]">
+          Akses Pembelian Tiket Terbatas
+        </h1>
+        <p className="text-sm text-slate-600">
+          Fitur pembelian tiket hanya tersedia untuk akun Pengunjung. Akun
+          Penyelenggara hanya digunakan untuk mengelola event dan press release.
+        </p>
+        <Link
+          to="/"
+          className="inline-block px-5 py-3 rounded-xl bg-[#085E45] text-white text-sm font-bold"
+        >
+          Kembali ke Beranda
+        </Link>
+      </div>
     );
   }
 
@@ -157,8 +153,7 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <AppShell>
-      <div className="max-w-2xl mx-auto pb-10 space-y-4 sm:space-y-5">
+    <div className="max-w-2xl mx-auto pb-10 space-y-4 sm:space-y-5 min-w-0 w-full">
         {step !== 'success' && (
           <button
             type="button"
@@ -214,10 +209,10 @@ export const CheckoutPage: React.FC = () => {
           {step === 'select' && (
             <motion.div
               key="select"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-[#085E45]/10 space-y-5"
             >
               <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100">
@@ -339,10 +334,10 @@ export const CheckoutPage: React.FC = () => {
           {step === 'checkout' && activeTier && (
             <motion.form
               key="checkout"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               onSubmit={handleContinueToPayment}
               className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-[#085E45]/10 space-y-5"
             >
@@ -442,10 +437,10 @@ export const CheckoutPage: React.FC = () => {
           {step === 'payment' && activeTier && (
             <motion.div
               key="payment"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-[#085E45]/10 space-y-5"
             >
               <h1 className="font-display font-extrabold text-lg sm:text-xl text-[#0B2E22]">
@@ -506,9 +501,10 @@ export const CheckoutPage: React.FC = () => {
           {step === 'success' && issuedTicket && (
             <motion.div
               key="success"
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.24 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               className="relative bg-white rounded-3xl overflow-hidden shadow-md border border-[#085E45]/15 text-center"
             >
               <div className="p-5 sm:p-8 space-y-5 relative z-10">
@@ -601,6 +597,5 @@ export const CheckoutPage: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-    </AppShell>
   );
 };

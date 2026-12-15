@@ -1,18 +1,27 @@
 import React, { useState } from 'react';
-import { Bell, CalendarDays, Home, Newspaper, Search, User as UserIcon } from 'lucide-react';
-import { motion } from 'motion/react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Bell, CalendarDays, Home, Newspaper, User as UserIcon } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useUnjverse } from '../context/UnjverseContext';
+import { pageVariants, SPRING_SNAPPY } from '../utils/motion';
+import { CalendarModal } from './CalendarModal';
 import { NotificationDrawer } from './NotificationDrawer';
 import { UnjverseLogo } from './UnjverseLogo';
 
 interface AppShellProps {
-  children: React.ReactNode;
-  onOpenCalendar?: () => void;
+  children?: React.ReactNode;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) => {
-  const { currentUser, notifications } = useUnjverse();
+export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+  const {
+    currentUser,
+    notifications,
+    calendarOpen,
+    openCalendar,
+    closeCalendar,
+    selectedCalendarDate,
+    setSelectedCalendarDate,
+  } = useUnjverse();
   const [notifOpen, setNotifOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -23,10 +32,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
       (n.userId === 'all' || (currentUser && n.userId === currentUser.id))
   ).length;
 
-  const isBeranda = location.pathname === '/' || location.pathname === '/beranda';
-  const isSearch = location.pathname.startsWith('/search');
+  const isBeranda =
+    location.pathname === '/' ||
+    location.pathname === '/beranda' ||
+    location.pathname.startsWith('/event/') ||
+    location.pathname.startsWith('/checkout/') ||
+    location.pathname.startsWith('/upload-event');
   const isPress = location.pathname.startsWith('/press-release');
   const isProfil = location.pathname.startsWith('/profil');
+
+  const showCalendarTrigger = location.pathname === '/';
 
   // Guest clicking Profil goes to Login / Pilih Peran screen
   const handleProfileClick = (e: React.MouseEvent) => {
@@ -39,78 +54,85 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F4] text-[#0B2E22] flex flex-col pb-20 md:pb-8 overflow-x-hidden">
-      {/* Top Dark Green Header */}
-      <header className="sticky top-0 z-30 bg-[#0D3B28] text-white shadow-sm">
-        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+    <div className="min-h-dvh w-full max-w-full bg-[#F7F8F4] text-[#0B2E22] flex flex-col pb-20 md:pb-8 overflow-x-clip">
+      {/* Top Dark Green Header with Seamless Transparent Logo */}
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0D3B28] via-[#0B4732] to-[#085E45] text-white shadow-sm">
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 min-w-0">
           <div className="flex items-center gap-5 min-w-0">
             <Link
               to="/"
-              className="focus-visible:outline-2 focus-visible:outline-[#F7DC3D] rounded-lg shrink-0"
+              className="focus-visible:outline-2 focus-visible:outline-[#F7DC3D] rounded-lg shrink-0 flex items-center"
             >
               <UnjverseLogo variant="light" size="sm" />
             </Link>
 
-            {/* Desktop navigation */}
-            <nav className="hidden md:flex items-center gap-1">
+            {/* Desktop navigation: 3 main destinations matching mobile bottom nav */}
+            <nav className="hidden md:flex items-center gap-1.5">
               <Link
                 to="/"
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  isBeranda
-                    ? 'bg-white/15 text-[#F7DC3D]'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                  isBeranda ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
+                {isBeranda && (
+                  <motion.span
+                    layoutId="desktopNavPill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                  />
+                )}
                 Beranda
               </Link>
               <Link
-                to="/search"
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  isSearch
-                    ? 'bg-white/15 text-[#F7DC3D]'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                Cari Event
-              </Link>
-              <Link
                 to="/press-release"
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  isPress
-                    ? 'bg-white/15 text-[#F7DC3D]'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                  isPress ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
+                {isPress && (
+                  <motion.span
+                    layoutId="desktopNavPill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                  />
+                )}
                 Press Release
               </Link>
               <button
                 type="button"
                 onClick={handleProfileClick}
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  isProfil
-                    ? 'bg-white/15 text-[#F7DC3D]'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  isProfil ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
+                {isProfil && (
+                  <motion.span
+                    layoutId="desktopNavPill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                  />
+                )}
                 {currentUser ? 'Profil' : 'Masuk / Profil'}
               </button>
             </nav>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {onOpenCalendar && (
-              <button
+            {showCalendarTrigger && (
+              <motion.button
+                whileTap={{ scale: 0.94 }}
                 type="button"
-                onClick={onOpenCalendar}
+                onClick={openCalendar}
                 aria-label="Buka Kalender Event"
                 className="min-w-[40px] min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
               >
                 <CalendarDays className="w-4 h-4 text-[#F7DC3D]" />
                 <span className="hidden sm:inline">Kalender</span>
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.92 }}
               type="button"
               onClick={() => setNotifOpen(true)}
               aria-label="Buka Notifikasi"
@@ -122,87 +144,123 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
                   {unreadCount}
                 </span>
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
       </header>
 
-      <motion.main
-        key={location.pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className="flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5"
-      >
-        {children}
-      </motion.main>
+      <main className="flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 min-w-0">
+        {children ? (
+          children
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={location.pathname}
+              variants={pageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full min-w-0"
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar — Strictly 3 Tabs: Beranda, Press Release, Profil */}
       <nav
         aria-label="Navigasi Utama"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(11,46,34,0.06)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_24px_rgba(11,46,34,0.08)]"
       >
-        <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
+        <div className="grid grid-cols-3 h-16 max-w-md mx-auto px-2">
           <Link
             to="/"
-            className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
               isBeranda ? 'text-[#085E45]' : 'text-slate-500 hover:text-[#085E45]'
             }`}
           >
-            <Home
-              className={`w-5 h-5 ${
-                isBeranda ? 'fill-[#085E45]/15 text-[#085E45]' : ''
-              }`}
-            />
+            {isBeranda && (
+              <motion.span
+                layoutId="mobileNavIndicator"
+                transition={SPRING_SNAPPY}
+                className="w-10 h-1 rounded-full bg-[#085E45] absolute top-0"
+              />
+            )}
+            <motion.div
+              animate={{ scale: isBeranda ? 1.08 : 1, y: isBeranda ? -1 : 0 }}
+              transition={SPRING_SNAPPY}
+            >
+              <Home
+                className={`w-5 h-5 ${
+                  isBeranda ? 'fill-[#085E45]/15 text-[#085E45]' : ''
+                }`}
+              />
+            </motion.div>
             <span>Beranda</span>
           </Link>
 
           <Link
-            to="/search"
-            className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors ${
-              isSearch ? 'text-[#085E45]' : 'text-slate-500 hover:text-[#085E45]'
-            }`}
-          >
-            <Search
-              className={`w-5 h-5 ${
-                isSearch ? 'text-[#085E45] stroke-[2.4]' : ''
-              }`}
-            />
-            <span>Cari</span>
-          </Link>
-
-          <Link
             to="/press-release"
-            className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors ${
-              isPress
-                ? 'text-[#085E45]'
-                : 'text-slate-500 hover:text-[#085E45]'
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+              isPress ? 'text-[#085E45]' : 'text-slate-500 hover:text-[#085E45]'
             }`}
           >
-            <Newspaper
-              className={`w-5 h-5 ${
-                isPress ? 'fill-[#085E45]/15 text-[#085E45]' : ''
-              }`}
-            />
-            <span>Press</span>
+            {isPress && (
+              <motion.span
+                layoutId="mobileNavIndicator"
+                transition={SPRING_SNAPPY}
+                className="w-10 h-1 rounded-full bg-[#085E45] absolute top-0"
+              />
+            )}
+            <motion.div
+              animate={{ scale: isPress ? 1.08 : 1, y: isPress ? -1 : 0 }}
+              transition={SPRING_SNAPPY}
+            >
+              <Newspaper
+                className={`w-5 h-5 ${
+                  isPress ? 'fill-[#085E45]/15 text-[#085E45]' : ''
+                }`}
+              />
+            </motion.div>
+            <span>Press Release</span>
           </Link>
 
           <button
             type="button"
             onClick={handleProfileClick}
-            className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
               isProfil ? 'text-[#085E45]' : 'text-slate-500 hover:text-[#085E45]'
             }`}
           >
-            <UserIcon
-              className={`w-5 h-5 ${
-                isProfil ? 'fill-[#085E45]/15 text-[#085E45]' : ''
-              }`}
-            />
+            {isProfil && (
+              <motion.span
+                layoutId="mobileNavIndicator"
+                transition={SPRING_SNAPPY}
+                className="w-10 h-1 rounded-full bg-[#085E45] absolute top-0"
+              />
+            )}
+            <motion.div
+              animate={{ scale: isProfil ? 1.08 : 1, y: isProfil ? -1 : 0 }}
+              transition={SPRING_SNAPPY}
+            >
+              <UserIcon
+                className={`w-5 h-5 ${
+                  isProfil ? 'fill-[#085E45]/15 text-[#085E45]' : ''
+                }`}
+              />
+            </motion.div>
             <span>Profil</span>
           </button>
         </div>
       </nav>
+
+      <CalendarModal
+        isOpen={calendarOpen}
+        onClose={closeCalendar}
+        selectedDate={selectedCalendarDate}
+        onSelectDate={setSelectedCalendarDate}
+      />
 
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
     </div>

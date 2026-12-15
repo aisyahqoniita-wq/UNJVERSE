@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UnjOrbitEmblem, UnjverseWordmark } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
+import { pageVariants, SPRING_SMOOTH } from '../utils/motion';
 
 export const HomeGatewayPage: React.FC = () => {
   const { currentUser, logout } = useUnjverse();
@@ -11,11 +12,11 @@ export const HomeGatewayPage: React.FC = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.24 }}
-      className="min-h-screen bg-[#0D3B28] relative overflow-x-hidden flex flex-col justify-between p-4 sm:p-6"
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="min-h-dvh w-full max-w-full bg-[#0D3B28] relative overflow-x-clip flex flex-col justify-between p-3 sm:p-6"
     >
       {/* Subtle orbital background */}
       <svg
@@ -58,15 +59,15 @@ export const HomeGatewayPage: React.FC = () => {
 
       {/* Centered Mobile-App Style Role Selection Card matching PDF Page 2 */}
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md mx-auto bg-white rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15 flex flex-col my-auto"
+        transition={SPRING_SMOOTH}
+        className="relative z-10 w-full max-w-md mx-auto bg-white rounded-3xl sm:rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15 flex flex-col my-auto min-w-0"
       >
         {/* Top Dark Green Header matching UNJ Orbit Crest background */}
-        <div className="relative bg-[#0D3B28] pt-6 pb-12 px-6 text-center text-white overflow-hidden">
+        <div className="relative bg-[#0D3B28] pt-6 pb-12 px-5 sm:px-6 text-center text-white overflow-hidden">
           <div className="relative z-10 flex flex-col items-center">
-            <UnjOrbitEmblem className="w-44 h-32" />
+            <UnjOrbitEmblem className="w-40 h-26 sm:w-44 sm:h-28" />
           </div>
 
           {/* Layered Green & Bright Yellow Wave */}

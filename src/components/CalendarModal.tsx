@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUnjverse } from '../context/UnjverseContext';
 import { CampusEvent } from '../types/unjverse';
 import { formatDayMonth, formatMonthYear } from '../utils/formatters';
+import { backdropVariants, sheetVariants } from '../utils/motion';
 
 interface CalendarModalProps {
   isOpen: boolean;
@@ -82,22 +83,24 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-[#0B2E22]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
+          variants={backdropVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          onClick={onClose}
+          className="fixed inset-0 z-50 bg-[#0B2E22]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
           role="dialog"
           aria-label="Kalender Event UNJVERSE"
         >
           <motion.div
-            initial={{ y: 30, opacity: 0, scale: 0.98 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 30, opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border border-[#085E45]/15"
+            variants={sheetVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border border-[#085E45]/15 max-h-[92dvh] flex flex-col"
           >
-            <div className="bg-[#085E45] text-white px-5 py-3.5 flex items-center justify-between">
+            <div className="bg-[#085E45] text-white px-4 sm:px-5 py-3.5 flex items-center justify-between shrink-0">
               <span className="font-display font-bold text-sm">
                 Kalender Event UNJVERSE
               </span>
@@ -105,33 +108,35 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup Kalender"
-                className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-5 sm:p-6">
+            <div className="p-4 sm:p-6 overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
                   type="button"
                   onClick={handlePrevMonth}
                   aria-label="Bulan Sebelumnya"
                   className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#0B2E22] cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
-                </button>
+                </motion.button>
                 <h3 className="font-display font-bold text-base text-[#0B2E22]">
                   {formatMonthYear(viewYear, viewMonth)}
                 </h3>
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
                   type="button"
                   onClick={handleNextMonth}
                   aria-label="Bulan Berikutnya"
                   className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#0B2E22] cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
-                </button>
+                </motion.button>
               </div>
 
               <div className="grid grid-cols-7 text-center text-xs font-semibold text-slate-400 mb-2">
@@ -142,21 +147,22 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-y-1.5 text-center">
+              <div className="grid grid-cols-7 gap-y-1 text-center">
                 {cells.map((day, idx) => {
                   if (!day) return <div key={`empty-${idx}`} />;
                   const dateStr = toDateStr(day);
                   const hasEvent = eventDatesSet.has(dateStr);
                   const isSelected = selectedDate === dateStr;
                   return (
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
                       key={dateStr}
                       type="button"
                       onClick={() => onSelectDate(isSelected ? null : dateStr)}
                       className="flex flex-col items-center justify-center py-1 group cursor-pointer"
                     >
                       <span
-                        className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold tabular-nums transition-colors ${
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
                           isSelected
                             ? 'bg-[#085E45] text-white shadow-xs'
                             : hasEvent
@@ -175,14 +181,14 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                             : 'bg-transparent'
                         }`}
                       />
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
 
               <div className="mt-5 pt-4 border-t border-slate-100">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-display font-bold text-sm text-[#0B2E22]">
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <h4 className="font-display font-bold text-sm text-[#0B2E22] truncate">
                     {selectedDate
                       ? `Event di ${formatDayMonth(selectedDate)}`
                       : 'Pilih tanggal untuk melihat event'}
@@ -191,7 +197,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectDate(null)}
-                      className="text-xs font-semibold text-[#085E45] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#085E45] hover:underline shrink-0 cursor-pointer"
                     >
                       Tampilkan Semua
                     </button>
@@ -203,7 +209,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                     Belum ada event terjadwal pada tanggal ini.
                   </p>
                 ) : (
-                  <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                  <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                     {activeDateEvents.map((ev) => {
                       const saved = isEventSaved(ev.id);
                       return (
@@ -225,15 +231,15 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                             <p className="font-display font-bold text-sm text-[#0B2E22] truncate">
                               {ev.title}
                             </p>
-                            <div className="flex items-center gap-2 text-[11px] text-slate-600 mt-1">
-                              <span className="inline-flex items-center gap-1">
+                            <div className="flex items-center gap-2 text-[11px] text-slate-600 mt-1 min-w-0">
+                              <span className="inline-flex items-center gap-1 shrink-0">
                                 <Clock className="w-3 h-3 text-[#085E45]" />
                                 {ev.startTime} WIB
                               </span>
                               <span>·</span>
-                              <span className="inline-flex items-center gap-1 truncate">
-                                <MapPin className="w-3 h-3 text-[#085E45]" />
-                                {ev.location}
+                              <span className="inline-flex items-center gap-1 truncate min-w-0">
+                                <MapPin className="w-3 h-3 text-[#085E45] shrink-0" />
+                                <span className="truncate">{ev.location}</span>
                               </span>
                             </div>
                             <p className="text-[11px] font-semibold text-[#085E45] mt-0.5">

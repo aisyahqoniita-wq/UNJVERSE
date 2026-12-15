@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { SPRING_SMOOTH } from '../utils/motion';
 import {
   DEMO_USERS,
   INITIAL_EVENTS,
@@ -35,8 +37,13 @@ interface UnjverseContextValue {
   notifications: AppNotification[];
   pendingAction: PendingFlowAction | null;
   toastMessage: string | null;
+  calendarOpen: boolean;
+  selectedCalendarDate: string | null;
   setPendingAction: (action: PendingFlowAction | null) => void;
   showToast: (msg: string) => void;
+  openCalendar: () => void;
+  closeCalendar: () => void;
+  setSelectedCalendarDate: (dateStr: string | null) => void;
   loginAsTamu: (payload: {
     name: string;
     email: string;
@@ -144,6 +151,8 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const [pendingAction, setPendingAction] = useState<PendingFlowAction | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
 
   const isGuest = currentUser === null;
   const isVisitor = currentUser?.role === 'tamu';
@@ -733,8 +742,13 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         notifications,
         pendingAction,
         toastMessage,
+        calendarOpen,
+        selectedCalendarDate,
         setPendingAction,
         showToast,
+        openCalendar: () => setCalendarOpen(true),
+        closeCalendar: () => setCalendarOpen(false),
+        setSelectedCalendarDate,
         loginAsTamu,
         loginWithGoogleDemo,
         loginAsPenyelenggara,
@@ -754,16 +768,23 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       }}
     >
       {children}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B2E22] text-white px-5 py-3 rounded-2xl shadow-xl border border-[#F7DC3D]/40 text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-[90vw]"
-        >
-          <span className="w-2 h-2 rounded-full bg-[#F7DC3D] shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key={toastMessage}
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={SPRING_SMOOTH}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B2E22] text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl border border-[#F7DC3D]/40 text-xs sm:text-sm font-medium flex items-center gap-2.5 w-max max-w-[92vw]"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#F7DC3D] shrink-0" />
+            <span className="truncate">{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </UnjverseContext.Provider>
   );
 };

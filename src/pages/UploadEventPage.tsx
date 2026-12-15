@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AppShell } from '../components/AppShell';
 import { useUnjverse } from '../context/UnjverseContext';
 import { EventCategory, FacultyUnit, PenyelenggaraCategory } from '../types/unjverse';
 import { formatRupiah } from '../utils/formatters';
+import { subViewVariants } from '../utils/motion';
 
 type UploadStage = 'event-form' | 'payment' | 'published';
 
@@ -136,37 +136,35 @@ export const UploadEventPage: React.FC = () => {
 
   if (!isOrganizer) {
     return (
-      <AppShell>
-        <div className="max-w-lg mx-auto bg-white rounded-3xl p-7 text-center space-y-4 border border-slate-200 shadow-xs mt-4">
-          <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-            <ShieldAlert className="w-7 h-7" />
-          </div>
-          <h1 className="font-display font-extrabold text-xl text-[#0B2E22]">
-            Khusus Akun Penyelenggara
-          </h1>
-          <p className="text-sm text-slate-600">
-            {currentUser
-              ? 'Akun Pengunjung hanya dapat melihat, menyimpan, dan membeli tiket event.'
-              : 'Masuk sebagai Penyelenggara melalui menu Profil untuk mengunggah dan mengelola event.'}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
-            {!currentUser && (
-              <Link
-                to="/pilih-peran"
-                className="px-5 py-3 rounded-xl bg-[#085E45] text-white text-sm font-bold"
-              >
-                Masuk via Profil
-              </Link>
-            )}
-            <Link
-              to="/"
-              className="px-5 py-3 rounded-xl bg-slate-100 text-[#0B2E22] text-sm font-bold"
-            >
-              Kembali ke Beranda
-            </Link>
-          </div>
+      <div className="max-w-lg mx-auto bg-white rounded-3xl p-7 text-center space-y-4 border border-slate-200 shadow-xs mt-4">
+        <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+          <ShieldAlert className="w-7 h-7" />
         </div>
-      </AppShell>
+        <h1 className="font-display font-extrabold text-xl text-[#0B2E22]">
+          Khusus Akun Penyelenggara
+        </h1>
+        <p className="text-sm text-slate-600">
+          {currentUser
+            ? 'Akun Pengunjung hanya dapat melihat, menyimpan, dan membeli tiket event.'
+            : 'Masuk sebagai Penyelenggara melalui menu Profil untuk mengunggah dan mengelola event.'}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+          {!currentUser && (
+            <Link
+              to="/pilih-peran"
+              className="px-5 py-3 rounded-xl bg-[#085E45] text-white text-sm font-bold"
+            >
+              Masuk via Profil
+            </Link>
+          )}
+          <Link
+            to="/"
+            className="px-5 py-3 rounded-xl bg-slate-100 text-[#0B2E22] text-sm font-bold"
+          >
+            Kembali ke Beranda
+          </Link>
+        </div>
+      </div>
     );
   }
 
@@ -311,8 +309,7 @@ export const UploadEventPage: React.FC = () => {
   };
 
   return (
-    <AppShell>
-      <div className="max-w-3xl mx-auto pb-10 space-y-4 sm:space-y-5">
+    <div className="max-w-3xl mx-auto pb-10 space-y-4 sm:space-y-5 min-w-0 w-full">
         {stage !== 'published' && (
           <div className="flex items-center justify-between">
             <button
@@ -350,10 +347,10 @@ export const UploadEventPage: React.FC = () => {
           {stage === 'event-form' && (
             <motion.form
               key="event-form"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               onSubmit={handleInspectEventForm}
               className="bg-white rounded-3xl p-4 sm:p-8 shadow-sm border border-[#085E45]/10 space-y-5"
             >
@@ -414,7 +411,7 @@ export const UploadEventPage: React.FC = () => {
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-bold text-[#0B2E22] mb-1">
                     Tanggal Pelaksanaan *
                   </label>
@@ -422,12 +419,12 @@ export const UploadEventPage: React.FC = () => {
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                    className="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-2 gap-2.5 min-w-0">
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold text-[#0B2E22] mb-1">
                       Mulai *
                     </label>
@@ -435,10 +432,10 @@ export const UploadEventPage: React.FC = () => {
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                      className="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-bold text-[#0B2E22] mb-1">
                       Selesai *
                     </label>
@@ -446,7 +443,7 @@ export const UploadEventPage: React.FC = () => {
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                      className="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
                     />
                   </div>
                 </div>
@@ -610,10 +607,10 @@ export const UploadEventPage: React.FC = () => {
           {stage === 'payment' && (
             <motion.div
               key="payment"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               className="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-[#085E45]/10 space-y-5"
             >
               <div>
@@ -678,9 +675,10 @@ export const UploadEventPage: React.FC = () => {
           {stage === 'published' && (
             <motion.div
               key="published"
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.24 }}
+              variants={subViewVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#085E45]/15 text-center space-y-5"
             >
               <div className="w-16 h-16 rounded-full bg-[#085E45]/10 text-[#085E45] flex items-center justify-center mx-auto">
@@ -715,6 +713,5 @@ export const UploadEventPage: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-    </AppShell>
   );
 };

@@ -12,7 +12,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AppShell } from '../components/AppShell';
 import { useUnjverse } from '../context/UnjverseContext';
 import { formatFullIndonesianDate, formatRupiah } from '../utils/formatters';
 
@@ -35,19 +34,17 @@ export const EventDetailPage: React.FC = () => {
 
   if (!event) {
     return (
-      <AppShell>
-        <div className="bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200">
-          <h1 className="font-display font-bold text-xl text-[#0B2E22]">
-            Event tidak ditemukan
-          </h1>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#085E45] text-white text-sm font-bold"
-          >
-            Kembali ke Beranda
-          </Link>
-        </div>
-      </AppShell>
+      <div className="bg-white rounded-3xl p-8 text-center space-y-4 border border-slate-200">
+        <h1 className="font-display font-bold text-xl text-[#0B2E22]">
+          Event tidak ditemukan
+        </h1>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#085E45] text-white text-sm font-bold"
+        >
+          Kembali ke Beranda
+        </Link>
+      </div>
     );
   }
 
@@ -66,8 +63,7 @@ export const EventDetailPage: React.FC = () => {
   };
 
   return (
-    <AppShell>
-      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-8">
+    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-8 min-w-0 w-full">
         <div className="flex items-center justify-between gap-4">
           <button
             type="button"
@@ -313,6 +309,5 @@ export const EventDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </AppShell>
   );
 };

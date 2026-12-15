@@ -1,35 +1,28 @@
 import React from 'react';
 
-const EMBLEM_SRC =
-  '/assets/aistudio/Gemini_Generated_Image_h1n5nah1n5nah1n5_8acad9f7.jpeg';
-const WORDMARK_SRC =
-  '/assets/aistudio/Gemini_Generated_Image_5mvmg05mvmg05mvm_49f7476b.jpeg';
+const EMBLEM_SRC = '/assets/unj-orbit-emblem.png';
+const WORDMARK_LIGHT_SRC = '/assets/unjverse-wordmark-light.png';
+const WORDMARK_DARK_SRC = '/assets/unjverse-wordmark-dark.png';
 
 interface EmblemProps {
   className?: string;
 }
 
 /**
- * Exact UNJ Orbit Emblem asset from user reference.
- * Blends seamlessly into dark-green (#0D3B28 / #085E45) surfaces without altering any detail or color.
+ * Exact transparent UNJ Orbit Emblem asset.
+ * Blends directly onto any surface (#0D3B28 / #085E45 / white) without any background box.
  */
 export const UnjOrbitEmblem: React.FC<EmblemProps> = ({
-  className = 'w-32 h-24',
+  className = 'w-36 h-24',
 }) => {
   return (
     <div
-      className={`relative overflow-hidden flex items-center justify-center shrink-0 ${className}`}
+      className={`relative flex items-center justify-center shrink-0 ${className}`}
     >
       <img
         src={EMBLEM_SRC}
         alt="Lambang UNJVERSE"
-        className="w-full h-full object-contain scale-[1.32] select-none pointer-events-none"
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 72% 65% at 50% 50%, black 65%, transparent 100%)',
-          maskImage:
-            'radial-gradient(ellipse 72% 65% at 50% 50%, black 65%, transparent 100%)',
-        }}
+        className="w-full h-full object-contain select-none pointer-events-none"
       />
     </div>
   );
@@ -42,8 +35,9 @@ interface WordmarkProps {
 }
 
 /**
- * Exact UNJVERSE Wordmark asset from user reference.
- * Preserves exact typography, gold/green gradients, shooting-star V, 4-point star, and tagline.
+ * Exact transparent UNJVERSE Wordmark asset.
+ * Zero background container — blends seamlessly onto dark green headers (variant="light")
+ * and light surfaces (variant="dark").
  */
 export const UnjverseWordmark: React.FC<WordmarkProps> = ({
   variant = 'dark',
@@ -51,33 +45,17 @@ export const UnjverseWordmark: React.FC<WordmarkProps> = ({
 }) => {
   const sizeClass =
     size === 'lg'
-      ? 'h-16 w-48'
+      ? 'h-14 sm:h-16 w-auto'
       : size === 'sm'
-      ? 'h-9 w-28'
-      : 'h-12 w-36';
-
-  if (variant === 'light') {
-    return (
-      <div
-        className={`bg-white rounded-xl px-2 py-0.5 flex items-center justify-center overflow-hidden shadow-xs shrink-0 ${sizeClass}`}
-      >
-        <img
-          src={WORDMARK_SRC}
-          alt="UNJVERSE — Every Events, One Universe."
-          className="w-full h-full object-contain scale-[1.45] select-none pointer-events-none"
-        />
-      </div>
-    );
-  }
+      ? 'h-8 sm:h-9 w-auto'
+      : 'h-11 sm:h-12 w-auto';
 
   return (
-    <div
-      className={`flex items-center justify-center overflow-hidden shrink-0 ${sizeClass}`}
-    >
+    <div className="inline-flex items-center justify-center shrink-0">
       <img
-        src={WORDMARK_SRC}
+        src={variant === 'light' ? WORDMARK_LIGHT_SRC : WORDMARK_DARK_SRC}
         alt="UNJVERSE — Every Events, One Universe."
-        className="w-full h-full object-contain scale-[1.48] mix-blend-multiply select-none pointer-events-none"
+        className={`${sizeClass} object-contain select-none pointer-events-none`}
       />
     </div>
   );
@@ -94,10 +72,14 @@ export const UnjverseLogo: React.FC<UnjverseLogoProps> = ({
   size = 'md',
 }) => {
   const emblemSize =
-    size === 'lg' ? 'w-16 h-12' : size === 'sm' ? 'w-11 h-9' : 'w-14 h-11';
+    size === 'lg'
+      ? 'w-16 h-10 sm:w-20 sm:h-12'
+      : size === 'sm'
+      ? 'w-11 h-7 sm:w-12 sm:h-8'
+      : 'w-14 h-9 sm:w-16 sm:h-10';
 
   return (
-    <div className="inline-flex items-center gap-1.5 shrink-0">
+    <div className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
       <UnjOrbitEmblem className={emblemSize} />
       <UnjverseWordmark variant={variant} size={size} />
     </div>

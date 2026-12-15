@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { UnjOrbitEmblem } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
 import { PenyelenggaraCategory } from '../types/unjverse';
+import { pageVariants, SPRING_SMOOTH, SPRING_SNAPPY } from '../utils/motion';
 
 export const LoginPenyelenggaraPage: React.FC = () => {
   const navigate = useNavigate();
@@ -58,20 +59,20 @@ export const LoginPenyelenggaraPage: React.FC = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.22 }}
-      className="min-h-screen bg-[#0D3B28] flex items-center justify-center p-4 sm:p-6 overflow-x-hidden"
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="min-h-dvh w-full max-w-full bg-[#0D3B28] flex items-center justify-center p-3 sm:p-6 overflow-x-clip"
     >
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md bg-white rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15"
+        initial={{ opacity: 0, y: 20, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={SPRING_SMOOTH}
+        className="w-full max-w-md bg-white rounded-3xl sm:rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15 min-w-0"
       >
         {/* Top Dark Green Header matching UNJ Orbit Crest background */}
-        <div className="relative bg-[#0D3B28] pt-5 pb-12 px-6 text-white">
+        <div className="relative bg-[#0D3B28] pt-5 pb-12 px-5 sm:px-6 text-white">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -82,7 +83,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
           </button>
 
           <div className="relative z-10 flex justify-center mt-1">
-            <UnjOrbitEmblem className="w-36 h-24" />
+            <UnjOrbitEmblem className="w-36 h-22 sm:w-40 sm:h-24" />
           </div>
 
           <svg
@@ -97,9 +98,9 @@ export const LoginPenyelenggaraPage: React.FC = () => {
           </svg>
         </div>
 
-        <div className="px-6 pb-8 pt-2">
+        <div className="px-4 sm:px-6 pb-7 sm:pb-8 pt-2">
           <div className="text-center mb-5">
-            <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
+            <h1 className="font-display font-extrabold text-xl sm:text-2xl text-[#0B2E22]">
               Masuk Sebagai Penyelenggara
             </h1>
             <p className="text-xs text-slate-600 mt-1">
@@ -108,24 +109,32 @@ export const LoginPenyelenggaraPage: React.FC = () => {
           </div>
 
           {/* Internal / Eksternal Selector */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F7DC3D]/25 rounded-full mb-5">
-            {(['Internal', 'Eksternal'] as PenyelenggaraCategory[]).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setCategory(cat);
-                  setErrorMsg(null);
-                }}
-                className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  category === cat
-                    ? 'bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] shadow-xs'
-                    : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F7DC3D]/25 rounded-full mb-5 relative">
+            {(['Internal', 'Eksternal'] as PenyelenggaraCategory[]).map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setCategory(cat);
+                    setErrorMsg(null);
+                  }}
+                  className={`relative py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    active ? 'text-[#0B2E22]' : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="orgCatPill"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
           </div>
 
           {errorMsg && (

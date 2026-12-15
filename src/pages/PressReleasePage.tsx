@@ -13,10 +13,10 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AppShell } from '../components/AppShell';
 import { useUnjverse } from '../context/UnjverseContext';
 import { PressRelease, PressReleaseCategory } from '../types/unjverse';
 import { formatFullIndonesianDate } from '../utils/formatters';
+import { SPRING_SNAPPY, subViewVariants } from '../utils/motion';
 
 const PR_CATEGORIES: ('Semua' | PressReleaseCategory)[] = [
   'Semua',
@@ -144,7 +144,7 @@ export const PressReleasePage: React.FC = () => {
     : 'list';
 
   return (
-    <AppShell>
+    <div className="w-full max-w-full min-w-0">
       {/* Top Curved Gradient Banner */}
       <section className="bg-gradient-to-br from-[#0D3B28] via-[#085E45] to-[#1A6B42] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm mb-5 relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div
@@ -190,10 +190,10 @@ export const PressReleasePage: React.FC = () => {
         {selectedArticle ? (
           <motion.article
             key={viewKey}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            variants={subViewVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className="max-w-3xl mx-auto bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10 mb-8"
           >
             <div className="relative">
@@ -298,10 +298,10 @@ export const PressReleasePage: React.FC = () => {
         ) : mode === 'compose' && isOrganizer ? (
           <motion.div
             key={viewKey}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            variants={subViewVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className="max-w-2xl mx-auto bg-white rounded-3xl p-4 sm:p-8 shadow-sm border border-[#085E45]/10 space-y-5 mb-8"
           >
             <div className="relative rounded-2xl overflow-hidden border border-slate-200">
@@ -445,14 +445,14 @@ export const PressReleasePage: React.FC = () => {
         ) : (
           <motion.div
             key={viewKey}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
-            className="space-y-4 pb-8"
+            variants={subViewVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="space-y-4 pb-8 w-full min-w-0"
           >
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-              <div className="relative flex-1 max-w-md">
+            <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between min-w-0">
+              <div className="relative flex-1 max-w-md min-w-0">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -463,21 +463,32 @@ export const PressReleasePage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                {PR_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCat(cat)}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      selectedCat === cat
-                        ? 'bg-[#085E45] text-white'
-                        : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
+                {PR_CATEGORIES.map((cat) => {
+                  const active = selectedCat === cat;
+                  return (
+                    <motion.button
+                      whileTap={{ scale: 0.95 }}
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCat(cat)}
+                      className={`relative px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'text-white'
+                          : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="pressCatPill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-full bg-[#085E45] -z-10"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
 
@@ -527,6 +538,6 @@ export const PressReleasePage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </AppShell>
+    </div>
   );
 };

@@ -20,10 +20,10 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AppShell } from '../components/AppShell';
 import { NotificationDrawer } from '../components/NotificationDrawer';
 import { useUnjverse } from '../context/UnjverseContext';
 import { formatFullIndonesianDate, formatRupiah } from '../utils/formatters';
+import { subViewVariants } from '../utils/motion';
 
 type ProfileTab =
   | 'data-diri'
@@ -134,8 +134,7 @@ export const ProfilPage: React.FC = () => {
   };
 
   return (
-    <AppShell>
-      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-10">
+    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-10 min-w-0 w-full">
         {/* Top Profile Header Card */}
         <section className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10">
           <div className="relative bg-gradient-to-br from-[#0D3B28] via-[#085E45] to-[#1A6B42] px-4 sm:px-6 pt-4 pb-12 text-white">
@@ -247,7 +246,7 @@ export const ProfilPage: React.FC = () => {
 
         {/* Strict Role-Scoped Menu & Content */}
         <div className="grid md:grid-cols-12 gap-4 sm:gap-5 items-start">
-          <aside className="md:col-span-5 bg-white rounded-3xl shadow-xs border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+          <aside className="md:col-span-5 min-w-0 bg-white rounded-3xl shadow-xs border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
             <button
               type="button"
               onClick={() => setActiveTab('data-diri')}
@@ -423,15 +422,15 @@ export const ProfilPage: React.FC = () => {
           </aside>
 
           {/* Right Panel */}
-          <div className="md:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-slate-200/80 min-h-[280px]">
+          <div className="md:col-span-7 min-w-0 bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-slate-200/80 min-h-[280px]">
             <AnimatePresence mode="wait">
               {activeTab === 'tickets' && isVisitor && (
                 <motion.div
                   key="tickets"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between">
@@ -492,10 +491,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'saved' && isVisitor && (
                 <motion.div
                   key="saved"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <h2 className="font-display font-bold text-lg text-[#0B2E22]">
@@ -539,10 +538,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'riwayat' && isVisitor && (
                 <motion.div
                   key="riwayat"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <h2 className="font-display font-bold text-lg text-[#0B2E22]">
@@ -591,10 +590,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'data-diri' && (
                 <motion.form
                   key="data-diri"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   onSubmit={handleSaveProfile}
                   className="space-y-4"
                 >
@@ -646,10 +645,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'events' && isOrganizer && (
                 <motion.div
                   key="events"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between">
@@ -705,10 +704,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'press' && isOrganizer && (
                 <motion.div
                   key="press"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between">
@@ -756,10 +755,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'settings' && (
                 <motion.div
                   key="settings"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-4"
                 >
                   <h2 className="font-display font-bold text-lg text-[#0B2E22]">
@@ -789,10 +788,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'help' && (
                 <motion.div
                   key="help"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-3 text-sm text-slate-600"
                 >
                   <h2 className="font-display font-bold text-lg text-[#0B2E22]">
@@ -811,10 +810,10 @@ export const ProfilPage: React.FC = () => {
               {activeTab === 'about' && (
                 <motion.div
                   key="about"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
+                  variants={subViewVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                   className="space-y-3 text-sm text-slate-600"
                 >
                   <h2 className="font-display font-bold text-lg text-[#0B2E22]">
@@ -831,9 +830,8 @@ export const ProfilPage: React.FC = () => {
             </AnimatePresence>
           </div>
         </div>
-      </div>
 
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
-    </AppShell>
+    </div>
   );
 };

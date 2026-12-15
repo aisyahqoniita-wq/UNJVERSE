@@ -7,27 +7,25 @@ import {
   Check,
   Clock,
   Heart,
-  Home,
   Image,
   LayoutGrid,
   Mic,
   MonitorPlay,
   MoreHorizontal,
-  Newspaper,
   Search,
   SlidersHorizontal,
   Sparkles,
   Trophy,
-  User as UserIcon,
   Wrench,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NotificationDrawer } from '../components/NotificationDrawer';
 import { UnjverseLogo } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
 import { EventCategory, FacultyUnit } from '../types/unjverse';
+import { backdropVariants, sheetVariants, SPRING_SNAPPY } from '../utils/motion';
 
 const FACULTIES: FacultyUnit[] = [
   'FIP',
@@ -46,19 +44,19 @@ const CATEGORY_GRID: {
   label: string;
   icon: React.ReactNode;
 }[] = [
-  { id: 'Semua', label: 'Semua Kategori', icon: <LayoutGrid className="w-5 h-5" /> },
-  { id: 'Talkshow', label: 'Talkshow', icon: <Mic className="w-5 h-5" /> },
-  { id: 'Seminar', label: 'Seminar', icon: <MonitorPlay className="w-5 h-5" /> },
-  { id: 'Workshop', label: 'Workshop', icon: <Wrench className="w-5 h-5" /> },
-  { id: 'Kompetisi', label: 'Kompetisi', icon: <Trophy className="w-5 h-5" /> },
-  { id: 'Pameran', label: 'Pameran', icon: <Image className="w-5 h-5" /> },
-  { id: 'Festival', label: 'Festival', icon: <Sparkles className="w-5 h-5" /> },
+  { id: 'Semua', label: 'Semua Kategori', icon: <LayoutGrid className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Talkshow', label: 'Talkshow', icon: <Mic className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Seminar', label: 'Seminar', icon: <MonitorPlay className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Workshop', label: 'Workshop', icon: <Wrench className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Kompetisi', label: 'Kompetisi', icon: <Trophy className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Pameran', label: 'Pameran', icon: <Image className="w-4 h-4 sm:w-5 sm:h-5" /> },
+  { id: 'Festival', label: 'Festival', icon: <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" /> },
   {
     id: 'Pengabdian Masyarakat',
-    label: 'Pengabdian Masyarakat',
-    icon: <Heart className="w-5 h-5" />,
+    label: 'Pengabdian',
+    icon: <Heart className="w-4 h-4 sm:w-5 sm:h-5" />,
   },
-  { id: 'Lainnya', label: 'Lainnya', icon: <MoreHorizontal className="w-5 h-5" /> },
+  { id: 'Lainnya', label: 'Lainnya', icon: <MoreHorizontal className="w-4 h-4 sm:w-5 sm:h-5" /> },
 ];
 
 export const SearchPage: React.FC = () => {
@@ -83,7 +81,6 @@ export const SearchPage: React.FC = () => {
   const [dateTo, setDateTo] = useState('');
   const [sortBy, setSortBy] = useState<'terbaru' | 'terdekat'>('terbaru');
 
-  // Filter sheet state (also allows opening directly via ?filter=1)
   const [filterOpen, setFilterOpen] = useState(searchParams.get('filter') === '1');
   const [draftFaculties, setDraftFaculties] = useState<FacultyUnit[]>(selectedFaculties);
   const [draftCategory, setDraftCategory] = useState<'Semua' | EventCategory>(selectedCategory);
@@ -151,7 +148,6 @@ export const SearchPage: React.FC = () => {
         selectedFaculties.length === 0 ||
         (ev.faculty && selectedFaculties.includes(ev.faculty));
 
-      // Map equivalent categories seamlessly (Kompetisi <-> Lomba, Festival <-> Konser)
       let matchCat = selectedCategory === 'Semua' || ev.category === selectedCategory;
       if (selectedCategory === 'Kompetisi' && ev.category === 'Lomba') matchCat = true;
       if (selectedCategory === 'Festival' && ev.category === 'Konser') matchCat = true;
@@ -196,27 +192,29 @@ export const SearchPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F4] text-[#0B2E22] flex flex-col pb-20 md:pb-8 overflow-x-hidden">
-      {/* Top Bar matching Search Wireframe in UNJVERSE Green */}
-      <header className="sticky top-0 z-30 bg-[#0D3B28] text-white shadow-sm">
-        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <button
+    <div className="min-h-dvh w-full max-w-full bg-[#F7F8F4] text-[#0B2E22] flex flex-col pb-8 overflow-x-clip">
+      {/* Dedicated Full-Screen Search + Category Header */}
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0D3B28] via-[#0B4732] to-[#085E45] text-white shadow-sm">
+        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               type="button"
               onClick={() => navigate('/')}
               aria-label="Kembali ke Beranda"
-              className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
-            </button>
+            </motion.button>
             <UnjverseLogo variant="light" size="sm" />
           </div>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.92 }}
             type="button"
             onClick={() => setNotifOpen(true)}
             aria-label="Notifikasi"
-            className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+            className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer"
           >
             <Bell className="w-4 h-4 text-white" />
             {unreadCount > 0 && (
@@ -224,19 +222,14 @@ export const SearchPage: React.FC = () => {
                 {unreadCount}
               </span>
             )}
-          </button>
+          </motion.button>
         </div>
       </header>
 
-      <motion.main
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 space-y-4"
-      >
-        {/* Search Input + Filter Button matching reference screen */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex-1">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-4 space-y-4 min-w-0">
+        {/* Search Input + Filter Button */}
+        <div className="flex items-center gap-2 min-w-0 w-full">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -257,41 +250,68 @@ export const SearchPage: React.FC = () => {
               </button>
             )}
           </div>
-          <button
+          <motion.button
+            whileTap={{ scale: 0.93 }}
             type="button"
             onClick={openFilterSheet}
             aria-label="Filter Event"
-            className="w-12 h-12 rounded-2xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] flex items-center justify-center shrink-0 shadow-xs transition-colors cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] flex items-center justify-center shrink-0 shadow-xs transition-colors cursor-pointer"
           >
             <SlidersHorizontal className="w-5 h-5" />
-          </button>
+          </motion.button>
         </div>
 
-        {/* Quick Category Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          {CATEGORY_GRID.map((cat) => (
+        {/* Interactive Kategori Grid directly inside Dedicated Search + Kategori screen */}
+        <section className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display font-bold text-xs sm:text-sm text-[#0B2E22]">
+              Kategori Event
+            </h2>
             <button
-              key={cat.id}
               type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                selectedCategory === cat.id
-                  ? 'bg-[#085E45] text-white'
-                  : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
-              }`}
+              onClick={openFilterSheet}
+              className="text-[11px] font-bold text-[#085E45] hover:underline cursor-pointer"
             >
-              {cat.id === 'Semua' ? 'Semua' : cat.label}
+              Filter Fakultas &amp; Tanggal →
             </button>
-          ))}
-        </div>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            {CATEGORY_GRID.map((cat) => {
+              const active = selectedCategory === cat.id;
+              return (
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`relative p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center gap-1 transition-colors cursor-pointer min-w-0 ${
+                    active
+                      ? 'border-[#085E45] bg-[#eef5f0] text-[#085E45]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-[#085E45]/50'
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#085E45] text-[#F7DC3D] flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5" />
+                    </span>
+                  )}
+                  {cat.icon}
+                  <span className="text-[10px] font-semibold leading-tight truncate w-full">
+                    {cat.id === 'Semua' ? 'Semua' : cat.label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
 
-        {/* Active Filter Chips Row matching reference screen */}
+        {/* Active Filter Chips Row */}
         {(selectedFaculties.length > 0 ||
           selectedCategory !== 'Semua' ||
           dateFrom ||
           dateTo) && (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               {selectedFaculties.map((fac) => (
                 <button
                   key={fac}
@@ -324,7 +344,7 @@ export const SearchPage: React.FC = () => {
             <button
               type="button"
               onClick={resetAllActive}
-              className="text-xs font-bold text-[#085E45] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#085E45] hover:underline shrink-0 cursor-pointer"
             >
               Reset
             </button>
@@ -332,7 +352,7 @@ export const SearchPage: React.FC = () => {
         )}
 
         {/* Count + Sort Bar */}
-        <div className="flex items-center justify-between text-xs pt-1">
+        <div className="flex items-center justify-between text-xs pt-1 gap-2">
           <span className="font-bold text-[#0B2E22] tabular-nums">
             {filteredEvents.length} Event Ditemukan
           </span>
@@ -346,7 +366,7 @@ export const SearchPage: React.FC = () => {
           </select>
         </div>
 
-        {/* Result Cards matching reference wireframe (Left Date Box + Thumbnail + Info + Bookmark) */}
+        {/* Result Cards */}
         {filteredEvents.length === 0 ? (
           <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-2">
             <p className="font-display font-bold text-base text-[#0B2E22]">
@@ -369,13 +389,15 @@ export const SearchPage: React.FC = () => {
               const box = formatShortBox(ev.date);
               const saved = isEventSaved(ev.id);
               return (
-                <article
+                <motion.article
+                  layout
+                  transition={SPRING_SNAPPY}
+                  whileTap={{ scale: 0.985 }}
                   key={ev.id}
                   onClick={() => navigate(`/event/${ev.id}`)}
-                  className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 hover:border-[#085E45] transition-all flex items-center gap-3 cursor-pointer"
+                  className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 hover:border-[#085E45] transition-colors flex items-center gap-3 cursor-pointer min-w-0"
                 >
-                  {/* Date Square Box */}
-                  <div className="w-12 h-14 rounded-xl bg-[#eef5f0] text-[#085E45] flex flex-col items-center justify-center shrink-0">
+                  <div className="w-11 h-14 sm:w-12 rounded-xl bg-[#eef5f0] text-[#085E45] flex flex-col items-center justify-center shrink-0">
                     <span className="font-display font-extrabold text-base leading-none tabular-nums">
                       {box.day}
                     </span>
@@ -384,15 +406,13 @@ export const SearchPage: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Poster Thumbnail */}
                   <img
                     src={ev.posterUrl}
                     alt={ev.title}
                     referrerPolicy="no-referrer"
-                    className="w-16 h-16 rounded-xl object-cover shrink-0"
+                    className="w-15 h-15 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0"
                   />
 
-                  {/* Event Details */}
                   <div className="flex-1 min-w-0">
                     <h2 className="font-display font-bold text-sm text-[#0B2E22] truncate">
                       {ev.title}
@@ -401,13 +421,14 @@ export const SearchPage: React.FC = () => {
                       {ev.faculty ? `${ev.faculty} · ` : ''}
                       {ev.location}
                     </p>
-                    <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 tabular-nums">
+                    <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 tabular-nums truncate">
                       <Clock className="w-3 h-3 text-[#085E45] shrink-0" />
-                      {ev.startTime} WIB – {ev.endTime} WIB
+                      <span className="truncate">
+                        {ev.startTime} WIB – {ev.endTime} WIB
+                      </span>
                     </p>
                   </div>
 
-                  {/* Bookmark only interactive for Visitor (Pengunjung) per RBAC */}
                   {isVisitor && (
                     <button
                       type="button"
@@ -422,34 +443,35 @@ export const SearchPage: React.FC = () => {
                       <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
                     </button>
                   )}
-                </article>
+                </motion.article>
               );
             })}
           </div>
         )}
-      </motion.main>
+      </main>
 
-      {/* Full-Screen / Sheet Filter Modal matching Screen 1 of WhatsApp reference */}
+      {/* Filter Event Modal Sheet */}
       <AnimatePresence>
         {filterOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={() => setFilterOpen(false)}
             className="fixed inset-0 z-50 bg-[#0B2E22]/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
           >
             <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+              variants={sheetVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
               role="dialog"
               aria-label="Filter Event"
             >
-              {/* Header */}
-              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div className="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <h2 className="font-display font-bold text-base text-[#0B2E22]">
                   Filter Event
                 </h2>
@@ -463,7 +485,7 @@ export const SearchPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-5 space-y-6">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
                 {/* Fakultas / Unit Penyelenggara */}
                 <div className="space-y-2.5">
                   <h3 className="font-display font-bold text-xs text-[#0B2E22]">
@@ -489,7 +511,7 @@ export const SearchPage: React.FC = () => {
                           key={fac}
                           type="button"
                           onClick={() => toggleDraftFaculty(fac)}
-                          className={`px-2.5 py-2 rounded-xl border text-[11px] font-medium flex items-center gap-1.5 text-left transition-colors cursor-pointer ${
+                          className={`px-2 py-2 rounded-xl border text-[11px] font-medium flex items-center gap-1.5 text-left transition-colors cursor-pointer min-w-0 ${
                             active
                               ? 'border-[#085E45] bg-[#eef5f0] text-[#085E45] font-bold'
                               : 'border-slate-200 text-slate-700 hover:border-slate-300'
@@ -511,12 +533,12 @@ export const SearchPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Kategori Event Grid matching reference */}
+                {/* Kategori Event Grid */}
                 <div className="space-y-2.5">
                   <h3 className="font-display font-bold text-xs text-[#0B2E22]">
                     Kategori Event
                   </h3>
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-3 gap-2">
                     {CATEGORY_GRID.map((cat) => {
                       const active = draftCategory === cat.id;
                       return (
@@ -524,7 +546,7 @@ export const SearchPage: React.FC = () => {
                           key={cat.id}
                           type="button"
                           onClick={() => setDraftCategory(cat.id)}
-                          className={`relative p-3 rounded-2xl border flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer ${
+                          className={`relative p-2.5 sm:p-3 rounded-2xl border flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer min-w-0 ${
                             active
                               ? 'border-[#085E45] bg-[#eef5f0] text-[#085E45]'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-[#085E45]/50'
@@ -536,7 +558,7 @@ export const SearchPage: React.FC = () => {
                             </span>
                           )}
                           {cat.icon}
-                          <span className="text-[10px] font-semibold leading-tight">
+                          <span className="text-[10px] font-semibold leading-tight truncate w-full">
                             {cat.label}
                           </span>
                         </button>
@@ -551,7 +573,7 @@ export const SearchPage: React.FC = () => {
                     Waktu Pelaksanaan
                   </h3>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[10px] text-slate-500 mb-1">
                         Dari tanggal
                       </label>
@@ -561,11 +583,11 @@ export const SearchPage: React.FC = () => {
                           type="date"
                           value={draftDateFrom}
                           onChange={(e) => setDraftDateFrom(e.target.value)}
-                          className="w-full pl-8 pr-2 py-2 rounded-xl border border-slate-200 text-xs"
+                          className="w-full min-w-0 pl-8 pr-2 py-2 rounded-xl border border-slate-200 text-xs"
                         />
                       </div>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[10px] text-slate-500 mb-1">
                         Sampai tanggal
                       </label>
@@ -575,7 +597,7 @@ export const SearchPage: React.FC = () => {
                           type="date"
                           value={draftDateTo}
                           onChange={(e) => setDraftDateTo(e.target.value)}
-                          className="w-full pl-8 pr-2 py-2 rounded-xl border border-slate-200 text-xs"
+                          className="w-full min-w-0 pl-8 pr-2 py-2 rounded-xl border border-slate-200 text-xs"
                         />
                       </div>
                     </div>
@@ -583,8 +605,7 @@ export const SearchPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Bottom Reset & Terapkan Filter */}
-              <div className="p-4 border-t border-slate-100 grid grid-cols-2 gap-3 bg-white">
+              <div className="p-4 border-t border-slate-100 grid grid-cols-2 gap-3 bg-white shrink-0">
                 <button
                   type="button"
                   onClick={resetDraftFilters}
@@ -604,41 +625,6 @@ export const SearchPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Mobile Bottom Nav */}
-      <nav
-        aria-label="Navigasi Utama"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(11,46,34,0.06)]"
-      >
-        <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
-          <Link
-            to="/"
-            className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-[#085E45]"
-          >
-            <Home className="w-5 h-5" />
-            <span>Beranda</span>
-          </Link>
-          <div className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-[#085E45]">
-            <Search className="w-5 h-5 stroke-[2.4]" />
-            <span>Cari</span>
-          </div>
-          <Link
-            to="/press-release"
-            className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-[#085E45]"
-          >
-            <Newspaper className="w-5 h-5" />
-            <span>Press</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => navigate(currentUser ? '/profil' : '/pilih-peran')}
-            className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-[#085E45] cursor-pointer"
-          >
-            <UserIcon className="w-5 h-5" />
-            <span>Profil</span>
-          </button>
-        </div>
-      </nav>
 
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
     </div>
