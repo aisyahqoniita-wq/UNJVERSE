@@ -1,0 +1,1471 @@
+MASTER PROMPT — DEVELOPMENT APLIKASI UNJVERSE
+
+Campus Event Management Platform | Universitas Negeri Jakarta
+
+Buat sebuah aplikasi web responsif bernama UNJVERSE, sebuah platform manajemen event kampus Universitas Negeri Jakarta yang menghubungkan mahasiswa, pengunjung, dan penyelenggara event dalam satu ekosistem digital.
+
+Aplikasi ini harus dibangun berdasarkan dua dokumen referensi yang telah dilampirkan:
+
+1. PDF Design UNJVERSE (7 halaman) sebagai acuan mutlak seluruh desain visual, warna, layout, komponen, halaman, dan pengalaman pengguna.
+2. PDF Flowchart UNJVERSE (1 halaman) sebagai acuan mutlak seluruh alur navigasi, proses autentikasi, percabangan keputusan, validasi data, penyimpanan event, pembelian tiket, dan publikasi event.
+
+KEDUA DOKUMEN TERSEBUT MERUPAKAN SUMBER UTAMA PENGEMBANGAN.
+
+Jangan membuat desain baru berdasarkan interpretasi sendiri. Jangan mengubah struktur desain, menambahkan tahapan yang tidak ada, menghilangkan fitur yang sudah dirancang, atau menyederhanakan flowchart.
+
+Target akhirnya adalah aplikasi UNJVERSE yang memiliki tampilan sedekat mungkin dengan desain PDF dan seluruh alur dapat dijalankan secara interaktif.
+
+---
+
+BAGIAN 1 — ATURAN UTAMA PENGEMBANGAN
+
+1.1 Ketentuan Design Fidelity
+
+Ikuti desain PDF Design secara konsisten.
+
+Ketentuan:
+
+- Pertahankan identitas visual UNJVERSE.
+- Pertahankan palet warna sesuai halaman 1 PDF.
+- Pertahankan kombinasi warna hijau, kuning, dan putih.
+- Pertahankan karakter visual kampus yang elegan, modern, dan profesional.
+- Pertahankan komposisi header, navigasi bawah, kartu event, kalender, tombol, dan elemen lainnya.
+- Pertahankan perbedaan tampilan antara pengguna Tamu dan Penyelenggara.
+- Jangan mengganti desain menjadi dashboard admin generik.
+- Jangan mengubah tampilan menjadi template SaaS atau dashboard bisnis.
+- Jangan mengganti identitas visual UNJVERSE dengan warna biru, ungu, atau warna lain yang tidak sesuai referensi.
+- Jangan mengubah susunan komponen hanya karena ingin membuat tampilan lebih sederhana.
+
+Jika terdapat detail visual yang kurang terbaca pada PDF, gunakan elemen yang paling mendekati referensi visual aslinya tanpa mengubah karakter keseluruhan desain.
+
+1.2 Ketentuan Flow Fidelity
+
+PDF Flowchart harus menjadi pedoman utama untuk seluruh proses aplikasi.
+
+Setiap panah dalam flowchart menunjukkan hubungan perpindahan halaman atau proses.
+
+Setiap decision diamond menunjukkan keputusan yang harus benar-benar dapat dipilih pengguna.
+
+Ketentuan:
+
+- Seluruh percabangan harus diimplementasikan.
+- Pilihan Ya dan Tidak harus menghasilkan tindakan berbeda.
+- Setiap proses validasi harus memiliki kondisi berhasil dan gagal.
+- Jalur gagal harus kembali ke tahapan yang ditentukan dalam flowchart.
+- Jangan membuat tombol yang hanya berfungsi sebagai dekorasi.
+- Jangan membuat halaman yang tidak memiliki hubungan dengan alur utama.
+- Jangan melewati proses autentikasi yang diwajibkan flowchart.
+- Jangan mengubah urutan proses.
+- Jangan menghilangkan proses kembali ke halaman Home.
+
+1.3 Ketentuan Fungsionalitas
+
+Aplikasi harus benar-benar dapat digunakan.
+
+Setiap fitur harus memiliki fungsi nyata, termasuk:
+
+- Login.
+- Registrasi atau input akun tamu.
+- Pemilihan peran.
+- Pencarian event.
+- Filter kategori.
+- Kalender event.
+- Detail event.
+- Simpan event.
+- Pembelian tiket.
+- Pembayaran.
+- Penerbitan tiket.
+- Pembuatan event.
+- Upload poster.
+- Pemeriksaan kelengkapan data.
+- Publikasi event.
+- Press Release.
+- Profil pengguna.
+- Notifikasi.
+
+Jangan membuat tombol tanpa fungsi.
+
+---
+
+BAGIAN 2 — IDENTITAS VISUAL UNJVERSE
+
+2.1 Nama dan Identitas
+
+Nama aplikasi: UNJVERSE
+
+Tagline:
+"Every Campus Event, One Universe."
+
+Headline utama:
+"Find and Join Events in One UNJVERSE."
+
+Deskripsi:
+"Discover campus events, connect with communities, and never miss an exciting experience. All in one place."
+
+UNJVERSE merupakan platform digital yang membantu mahasiswa dan masyarakat menemukan informasi event kampus, mengikuti kegiatan, serta memberikan kemudahan kepada penyelenggara untuk mempublikasikan event.
+
+2.2 Color Palette
+
+Gunakan palet warna dari halaman 1 PDF Design.
+
+Warna utama:
+
+- Bright Yellow: kuning cerah sebagai warna aksen, tombol utama tertentu, highlight, dan penanda informasi penting.
+- Deep Green: hijau utama untuk identitas aplikasi, header, tombol utama, serta navigasi.
+- Dark Green: hijau gelap untuk latar belakang, teks kontras, dan elemen visual pendukung.
+- White/Cream: latar belakang utama halaman dan permukaan kartu.
+
+Ambil warna langsung dari referensi visual PDF jika memungkinkan. Jangan mengganti palet tersebut dengan warna lain.
+
+2.3 Karakter Desain
+
+Gunakan:
+
+- Rounded corners pada kartu.
+- Soft shadow.
+- Background putih atau cream.
+- Header hijau dengan aksen kuning.
+- Tombol hijau dan kuning sesuai fungsi.
+- Elemen dekoratif gelombang hijau-kuning.
+- Ilustrasi atau gambar event yang proporsional.
+- Ikon sederhana dan konsisten.
+- Typography yang tegas, modern, dan mudah dibaca.
+
+2.4 Responsive Layout
+
+Desain referensi menggunakan tampilan aplikasi mobile.
+
+Prioritaskan:
+
+1. Mobile-first layout.
+2. Tampilan desktop tetap responsif.
+3. Navigasi bawah pada mobile mengikuti desain PDF.
+4. Pada desktop, pertahankan susunan dan karakter visual aplikasi mobile dalam layout yang lebih lebar tanpa mengubah identitasnya.
+
+---
+
+BAGIAN 3 — STRUKTUR HALAMAN DAN FITUR
+
+Seluruh halaman berikut harus dibangun sesuai urutan dan referensi visual PDF Design.
+
+3.1 HALAMAN AWAL / LANDING PAGE
+
+Referensi: PDF Design halaman 6.
+
+Buat landing page UNJVERSE yang terdiri dari beberapa bagian:
+
+A. Header Navigation
+
+Tampilkan:
+
+- Logo UNJVERSE.
+- About.
+- Features.
+- How It Works.
+- Our Team.
+- Contact.
+- Ikon notifikasi jika sesuai referensi.
+
+Navigasi harus dapat digunakan untuk berpindah ke bagian landing page yang dituju.
+
+B. Hero Section
+
+Headline:
+
+"Find and Join Events in One UNJVERSE."
+
+Deskripsi:
+
+"Discover campus events, connect with communities, and never miss an exciting experience. All in one place."
+
+Tampilkan:
+
+- Gambar atau visual kampus.
+- Identitas UNJVERSE.
+- Tombol "Explore UNJVERSE".
+
+Tombol tersebut mengarahkan pengguna menuju halaman awal aplikasi.
+
+C. About Section
+
+Headline:
+
+"One Platform, Endless Campus Experiences."
+
+Deskripsi:
+
+"UNJVERSE is a campus event management platform that helps students discover, explore, and participate in various campus events."
+
+Tampilkan ilustrasi aplikasi UNJVERSE.
+
+D. Features Section
+
+Headline:
+
+"Discover What UNJVERSE Offers."
+
+Tampilkan tiga fitur utama:
+
+1. Beranda
+   
+   - Lihat beragam event.
+   - Upcoming events.
+   - Kalender event.
+
+2. Beli Tiket
+   
+   - Cari dan beli tiket dari berbagai event menarik.
+
+3. Press Release
+   
+   - Informasi dan dokumentasi kegiatan terbaru secara lengkap.
+
+E. How It Works
+
+Headline:
+
+"Start Exploring UNJVERSE in 5 Simple Steps."
+
+Tampilkan lima langkah:
+
+1. Download and Open UNJVERSE.
+2. Discover Various Campus Events.
+3. Choose Your Favorite Events.
+4. Buy Tickets or Save Events.
+5. Join Events and Create New Experiences.
+
+F. Secure & Trusted
+
+Headline:
+
+"Trusted Information, Better Event Experiences."
+
+Deskripsi:
+UNJVERSE berkomitmen menyediakan informasi event yang terpercaya dan menghadirkan publikasi yang jelas.
+
+Tampilkan tiga poin:
+
+- Informasi Event Terpercaya.
+- Publikasi Event Terorganisir.
+- Detail Event Lengkap.
+
+G. Our Team
+
+Headline:
+
+"Meet The Team Behind UNJVERSE."
+
+Tampilkan empat kartu anggota tim sesuai referensi desain, menggunakan nama dan foto yang dapat diedit.
+
+Jangan mengarang nama anggota tim jika belum diberikan.
+
+H. Contact
+
+Headline:
+
+"Have Questions? Let's Connect!"
+
+Tampilkan:
+
+- Email: sevorteam@gmail.com
+- Instagram: @unjverse
+
+Gunakan kontak tersebut sebagai data contoh yang dapat diedit.
+
+Tambahkan footer:
+"Find and Join Events in One UNJVERSE."
+"© 2026 UNJVERSE. All rights reserved."
+
+---
+
+BAGIAN 4 — SISTEM LOGIN DAN PEMILIHAN PERAN
+
+Referensi: PDF Design halaman 2.
+
+Buat sistem autentikasi dengan tampilan tiga tahap seperti yang ditunjukkan pada desain.
+
+4.1 Halaman Pilih Peran
+
+Tampilkan:
+
+- Logo UNJVERSE.
+- Ilustrasi atau elemen dekoratif hijau dan kuning.
+- Tulisan "Selamat Datang di UNJVERSE!"
+- Deskripsi "Portal Event Resmi Universitas Negeri Jakarta."
+
+Dua tombol utama:
+
+1. Masuk Sebagai Tamu.
+2. Masuk Penyelenggara.
+
+Kedua tombol harus menuju halaman autentikasi yang berbeda.
+
+4.2 Masuk Sebagai Tamu
+
+Buat halaman login tamu dengan komponen:
+
+- Logo UNJVERSE.
+- Tombol kembali.
+- Judul "Masuk Sebagai Tamu".
+- Deskripsi "Silakan pilih kategori di bawah."
+
+Sediakan dua pilihan kategori:
+
+- Mahasiswa UNJ.
+- Mahasiswa Umum/Luar UNJ.
+
+Jika memilih Mahasiswa UNJ, sediakan input:
+
+- Nama lengkap.
+- NIM.
+- Email atau nomor handphone.
+
+Jika memilih Mahasiswa Umum/Luar UNJ, sediakan input:
+
+- Nama lengkap.
+- Email.
+- Nomor handphone.
+
+Sediakan:
+
+- Verifikasi akun atau OTP.
+- Tombol masuk menggunakan Google.
+- Tombol "Masuk Sekarang".
+- Keterangan persetujuan ketentuan layanan.
+
+Validasi:
+
+- Semua data wajib diisi.
+- Format email harus benar.
+- NIM harus diisi untuk kategori Mahasiswa UNJ.
+- OTP harus sesuai dengan kode verifikasi.
+- Jika verifikasi gagal, tampilkan pesan kesalahan.
+- Jika berhasil, arahkan ke halaman Beranda Tamu.
+
+Jika Google OAuth belum dikonfigurasi, sediakan simulasi login Google untuk demo dan jangan mengklaim autentikasi Google asli telah dilakukan.
+
+4.3 Masuk Sebagai Penyelenggara
+
+Buat halaman login penyelenggara dengan komponen:
+
+- Logo UNJVERSE.
+- Tombol kembali.
+- Judul "Masuk Sebagai Penyelenggara".
+- Deskripsi "Silakan pilih kategori di bawah."
+
+Sediakan pilihan:
+
+- Internal.
+- Eksternal.
+
+Form:
+
+- Email/Username.
+- Kata sandi.
+- Tombol tampilkan/sembunyikan password.
+- Lupa kata sandi?
+- Tombol "Masuk Sekarang".
+- Keterangan persetujuan ketentuan layanan.
+
+Validasi:
+
+- Email atau username wajib diisi.
+- Password wajib diisi.
+- Tampilkan notifikasi jika data salah.
+- Jika berhasil, arahkan ke Beranda Penyelenggara.
+
+---
+
+BAGIAN 5 — HALAMAN BERANDA
+
+Referensi: PDF Design halaman 3.
+
+Buat dua versi halaman Beranda yang berbeda berdasarkan peran pengguna.
+
+5.1 Beranda Tamu
+
+Tampilkan:
+
+Header
+
+- Logo UNJVERSE.
+- Ikon notifikasi.
+- Sapaan "Halo, [Nama Pengguna]!"
+- Badge kategori pengguna.
+- Subteks "Temukan event seru di UNJ hari ini."
+
+Kalender Mini
+
+Tampilkan kalender bulanan pada bagian atas halaman.
+
+Fitur:
+
+- Nama bulan dan tahun.
+- Tombol bulan sebelumnya dan berikutnya.
+- Hari dan tanggal.
+- Penanda tanggal yang memiliki event.
+- Tanggal yang dipilih memiliki highlight kuning.
+
+Search Bar
+
+Placeholder:
+"Cari event, seminar, atau UKM..."
+
+Tambahkan tombol filter.
+
+Kategori Event
+
+Buat kategori berbentuk chip yang dapat diklik:
+
+- Semua.
+- Seminar.
+- Konser.
+- Lomba.
+- Workshop.
+
+Ketika kategori dipilih, daftar event harus otomatis menyesuaikan.
+
+Upcoming Event
+
+Tampilkan daftar event dalam bentuk kartu.
+
+Setiap kartu menampilkan:
+
+- Poster event.
+- Judul event.
+- Tanggal dan waktu.
+- Lokasi.
+- Kategori.
+- Status atau ketersediaan tiket.
+- Tombol "Lihat Detail".
+
+Gunakan data awal realistis:
+
+- UNJ Art & Music Festival 2026.
+- Seminar Nasional Inovasi Pendidikan.
+- Workshop Kewirausahaan Mahasiswa.
+
+Data event harus dapat ditambah dan diubah oleh penyelenggara.
+
+Bottom Navigation
+
+Sesuai desain:
+
+- Beranda.
+- Press Release.
+- Profil.
+
+Semua menu harus dapat diklik dan membuka halaman yang sesuai.
+
+5.2 Beranda Penyelenggara
+
+Tampilan dasar mengikuti Beranda Tamu, tetapi memiliki fitur khusus penyelenggara.
+
+Header:
+
+- Logo UNJVERSE.
+- Notifikasi.
+- Sapaan "Halo, [Nama Penyelenggara]!"
+- Badge Penyelenggara.
+- Deskripsi "Kelola jadwal & publikasi event kampusmu."
+
+Tambahkan tombol utama:
+"Buat Event Baru".
+
+Tombol ini mengarahkan ke formulir pembuatan event.
+
+Event Saya & Upcoming
+
+Tampilkan daftar event yang dibuat oleh penyelenggara yang sedang login.
+
+Setiap kartu memiliki:
+
+- Poster.
+- Nama event.
+- Jadwal.
+- Lokasi.
+- Status publikasi.
+- Jumlah peserta jika tersedia.
+- Tombol "Kelola".
+
+Fitur kelola memungkinkan penyelenggara mengubah informasi event miliknya.
+
+Jangan menampilkan tombol kelola pada event milik penyelenggara lain.
+
+---
+
+BAGIAN 6 — SEARCH DAN KATEGORI
+
+Referensi: PDF Design halaman 4.
+
+Buat fitur pencarian dan kalender yang dapat dibuka dari Beranda.
+
+Ketika pengguna menekan ikon kalender atau filter, tampilkan kalender dalam panel/modal seperti pada referensi.
+
+Fitur kalender:
+
+- Bulan dan tahun.
+- Tombol navigasi bulan.
+- Tampilan tujuh hari dalam seminggu.
+- Penanda tanggal yang memiliki event.
+- Highlight pada tanggal terpilih.
+- Tombol tutup.
+
+Ketika pengguna memilih tanggal:
+
+- Kalender dapat ditutup.
+- Daftar event pada tanggal tersebut muncul.
+- Tampilkan judul "Event di [Tanggal]".
+- Tampilkan poster, judul, waktu, lokasi, dan kategori event.
+
+Search:
+
+- Pencarian berdasarkan judul event.
+- Pencarian berdasarkan penyelenggara.
+- Pencarian berdasarkan lokasi.
+- Pencarian berdasarkan kategori.
+
+Filter:
+
+- Semua.
+- Seminar.
+- Konser.
+- Lomba.
+- Workshop.
+
+Hasil pencarian dan filter harus bekerja secara langsung tanpa reload halaman.
+
+---
+
+BAGIAN 7 — DETAIL EVENT
+
+Referensi: PDF Design halaman 5.
+
+Ketika pengguna memilih event, buka halaman Detail Event.
+
+Komponen:
+
+- Poster event berukuran besar.
+- Judul event.
+- Kategori.
+- Tanggal.
+- Jam.
+- Lokasi.
+- Nama penyelenggara.
+- Deskripsi lengkap.
+- Informasi tambahan.
+- Tombol bookmark atau simpan event.
+- Tombol beli tiket jika event menyediakan tiket.
+
+Tombol simpan dan beli tiket harus mengikuti alur autentikasi pada flowchart.
+
+7.1 Simpan Event
+
+Jika pengguna memilih Simpan Event:
+
+- Periksa apakah pengguna sudah login.
+- Jika belum, arahkan ke Halaman Login.
+- Setelah login berhasil, lanjutkan proses simpan event.
+- Jika sudah login, langsung simpan event.
+- Tampilkan konfirmasi "Event berhasil disimpan".
+- Simpan event pada akun pengguna agar dapat dilihat kembali.
+
+7.2 Beli Tiket
+
+Jika pengguna memilih Beli Tiket:
+
+- Periksa status login.
+- Jika belum login, arahkan ke halaman login.
+- Setelah berhasil login, lanjutkan pembelian tiket.
+- Jika sudah login, langsung menuju pemilihan tiket.
+
+---
+
+BAGIAN 8 — SISTEM PEMBELIAN TIKET
+
+Referensi: PDF Design halaman 5 dan Flowchart.
+
+Buat proses pembelian tiket dengan urutan berikut.
+
+STEP 1 — Detail Event
+
+Pengguna membuka informasi event dan memilih tombol Beli Tiket.
+
+STEP 2 — Pilih Tiket
+
+Tampilkan:
+
+- Nama jenis tiket.
+- Harga tiket.
+- Keterangan tiket.
+- Pilihan jumlah tiket.
+- Tombol tambah dan kurang.
+- Total pembayaran.
+- Tombol "Lanjut ke Pembayaran".
+
+Contoh:
+
+- Regular Pass.
+- VIP Pass.
+
+Jumlah tiket tidak boleh melebihi stok yang tersedia.
+
+STEP 3 — Checkout
+
+Tampilkan:
+
+- Ringkasan pesanan.
+- Jenis tiket.
+- Jumlah tiket.
+- Total harga.
+- Nama pembeli.
+- Email.
+- Nomor handphone.
+- Metode pembayaran.
+
+Metode pembayaran mengikuti referensi desain dan dapat berupa simulasi pembayaran QRIS atau metode lain yang tersedia.
+
+STEP 4 — Pembayaran
+
+Tampilkan:
+
+- Ringkasan pembayaran.
+- Total yang harus dibayar.
+- Informasi metode pembayaran.
+- Tombol "Bayar Sekarang".
+
+STEP 5 — Konfirmasi Pembayaran
+
+Buat validasi pembayaran.
+
+Decision:
+"Apakah pembayaran berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke halaman pembayaran.
+- Pesanan tidak boleh ditandai berhasil.
+- Pengguna dapat mencoba pembayaran kembali.
+
+Jika YA:
+
+- Simpan transaksi.
+- Kurangi stok tiket.
+- Buat tiket dengan identitas unik.
+- Arahkan ke halaman Pembelian Berhasil.
+
+STEP 6 — Pembelian Berhasil
+
+Tampilkan:
+
+- Ikon centang.
+- Tulisan "Pembelian Berhasil!".
+- Pesan "Tiket kamu telah berhasil disimpan. Cek tiketmu di menu My Ticket."
+- Nama event.
+- Informasi tiket.
+- QR Code unik untuk setiap tiket.
+- Tombol "Lihat Tiket".
+- Tombol "Kembali ke Beranda".
+
+QR Code harus berasal dari identitas tiket yang tersimpan, bukan sekadar gambar dekorasi.
+
+---
+
+BAGIAN 9 — FITUR BUAT EVENT DAN PUBLIKASI
+
+Fitur ini khusus Penyelenggara.
+
+Ikuti alur pada PDF Flowchart.
+
+9.1 Pemilihan Jenis Pengguna
+
+Ketika pengguna memilih Upload Event, tampilkan pilihan:
+
+1. Mahasiswa UNJ.
+2. External.
+
+Kedua kategori memiliki jalur verifikasi berbeda.
+
+Mahasiswa UNJ
+
+- Login menggunakan NIM.
+- Verifikasi akun.
+- Masuk ke formulir event setelah verifikasi berhasil.
+
+External
+
+- Login menggunakan email.
+- Verifikasi akun.
+- Masuk ke formulir event setelah verifikasi berhasil.
+
+Jangan menyatukan kedua proses verifikasi menjadi satu alur yang berbeda dari flowchart.
+
+9.2 Formulir Pembuatan Event
+
+Sediakan form yang berisi:
+
+- Nama event.
+- Kategori event.
+- Deskripsi event.
+- Tanggal pelaksanaan.
+- Waktu mulai.
+- Waktu selesai.
+- Lokasi.
+- Nama penyelenggara.
+- Kontak penyelenggara.
+- Poster event.
+- Informasi tiket jika tersedia.
+- Harga tiket.
+- Jumlah kuota.
+- Persyaratan peserta.
+
+Form harus memungkinkan pengguna mengunggah poster dari perangkat.
+
+Tampilkan preview poster sebelum disimpan.
+
+9.3 Pemeriksaan Data
+
+Setelah formulir diisi, sistem menjalankan pemeriksaan data.
+
+Decision:
+"Apakah data sudah lengkap?"
+
+Jika TIDAK:
+
+- Tampilkan bagian yang belum lengkap.
+- Kembalikan pengguna ke formulir event.
+- Pertahankan data yang sudah dimasukkan.
+- Izinkan pengguna memperbaiki dan mengirim ulang.
+
+Jika YA:
+
+- Lanjutkan ke proses pembayaran sesuai jalur dalam flowchart.
+
+9.4 Pembayaran Publikasi Event
+
+Ikuti alur:
+Formulir → Pemeriksaan Data → Data Lengkap → Pembayaran → Pemeriksaan Pembayaran.
+
+Decision:
+"Apakah pembayaran berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke halaman pembayaran.
+- Event belum boleh dipublikasikan.
+
+Jika YA:
+
+- Lanjutkan ke proses Publish Event.
+
+9.5 Publish Event
+
+Jika semua tahapan berhasil:
+
+- Simpan event ke database.
+- Ubah status menjadi Published.
+- Event muncul pada Beranda Tamu.
+- Event muncul pada kalender.
+- Event muncul pada pencarian dan kategori.
+- Event muncul pada halaman Press Release jika sesuai.
+- Event muncul pada daftar Event Saya milik penyelenggara.
+
+Pastikan seluruh data tersebut berasal dari satu sumber data yang sama.
+
+---
+
+BAGIAN 10 — PRESS RELEASE
+
+Referensi: PDF Design halaman 7.
+
+Buat halaman Press Release dengan dua versi tampilan sesuai peran.
+
+10.1 Press Release — Tamu
+
+Tampilkan:
+
+- Header UNJVERSE.
+- Judul "Press Release".
+- Deskripsi "Informasi terbaru seputar event UNJ."
+- Search bar "Cari press release..."
+- Filter kategori.
+
+Kategori:
+
+- Semua.
+- Event.
+- Kegiatan.
+- Prestasi.
+
+Tampilkan daftar kartu press release dengan:
+
+- Thumbnail.
+- Kategori.
+- Judul.
+- Tanggal publikasi.
+- Ringkasan berita.
+- Tombol baca selengkapnya.
+
+Ketika pengguna menekan salah satu kartu, tampilkan detail press release.
+
+Detail mencakup:
+
+- Judul.
+- Gambar.
+- Tanggal publikasi.
+- Isi informasi lengkap.
+- Nama penulis atau penyelenggara.
+
+10.2 Press Release — Penyelenggara
+
+Tampilkan halaman Press Release khusus penyelenggara.
+
+Tambahkan tombol:
+"Unggah Foto Kegiatan".
+
+Sediakan formulir:
+
+- Foto kegiatan.
+- Judul press release.
+- Jadwal kegiatan.
+- Lokasi.
+- Sertakan kegiatan.
+- Deskripsi atau informasi lengkap.
+
+Tambahkan tombol:
+
+- Simpan Draft.
+- Terbitkan Press Release.
+
+Setelah diterbitkan, informasi masuk ke halaman Press Release Tamu.
+
+---
+
+BAGIAN 11 — PROFIL PENGGUNA
+
+Referensi: PDF Design halaman 7.
+
+Buat halaman profil berbeda untuk Tamu dan Penyelenggara.
+
+11.1 Profil Tamu
+
+Tampilkan:
+
+- Foto profil.
+- Nama lengkap.
+- Kategori pengguna.
+- Statistik event diikuti.
+- Event tersimpan.
+- Tiket terbit.
+
+Menu:
+
+1. Data Diri.
+2. Riwayat Event.
+3. Tiket Saya.
+4. Pengaturan Akun.
+5. Bantuan.
+6. Tentang UNJVERSE.
+7. Keluar.
+
+Fungsi:
+
+- Edit profil.
+- Lihat event tersimpan.
+- Lihat tiket yang dibeli.
+- Lihat riwayat transaksi.
+- Logout.
+
+11.2 Profil Penyelenggara
+
+Tampilkan:
+
+- Foto profil.
+- Nama pengguna.
+- Kategori Penyelenggara.
+- Statistik event dibuat.
+- Press Release dibuat.
+- Tiket atau peserta jika tersedia.
+
+Menu:
+
+1. Data Diri.
+2. Event Saya.
+3. Press Release Saya.
+4. Tiket Saya.
+5. Event Tersimpan.
+6. Notifikasi.
+7. Bantuan.
+8. Pengaturan Akun.
+9. Keluar.
+
+Penyelenggara hanya dapat mengedit data event dan press release yang menjadi miliknya.
+
+---
+
+BAGIAN 12 — SISTEM NOTIFIKASI
+
+Buat ikon notifikasi di header seperti referensi desain.
+
+Notifikasi dapat muncul ketika:
+
+- Event berhasil disimpan.
+- Pembayaran berhasil.
+- Tiket berhasil diterbitkan.
+- Event yang dibuat berhasil dipublikasikan.
+- Event mengalami perubahan jadwal.
+- Press release berhasil diterbitkan.
+
+Setiap notifikasi harus memiliki:
+
+- Judul.
+- Deskripsi singkat.
+- Waktu.
+- Status sudah dibaca atau belum.
+
+---
+
+BAGIAN 13 — FLOWCHART DAN LOGIKA NAVIGASI WAJIB
+
+Bagian ini merupakan ketentuan paling penting.
+
+Implementasikan flowchart PDF halaman 1 secara persis, termasuk seluruh jalur dan percabangan.
+
+Jangan mengubah urutan proses.
+
+13.1 TITIK AWAL
+
+Mulai
+↓
+Membuka Aplikasi
+↓
+Halaman Home
+↓
+Decision: "Apa yang ingin dilakukan?"
+
+Sediakan tiga pilihan:
+
+A. Hanya melihat event.
+
+B. Upload event.
+
+C. Menggunakan fitur lain.
+
+13.2 JALUR A — HANYA MELIHAT EVENT
+
+Halaman Home
+↓
+Hanya Melihat Event
+↓
+Akses Beranda (kalender, list event, search & category, press release)
+↓
+Melihat Detail Event
+↓
+Decision: "Save event / beli tiket?"
+
+Jika TIDAK:
+
+- Kembali ke halaman Home.
+
+Jika YA:
+↓
+Decision: "Sudah log in?"
+
+Jika TIDAK:
+↓
+Halaman Login
+↓
+Input Akun (Tamu)
+↓
+Decision: "Login berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke Input Akun (Tamu).
+
+Jika YA:
+↓
+Pilih Fitur?
+
+Pilihan:
+
+- Save Event.
+- Beli Tiket.
+
+Jika memilih Save Event:
+↓
+Event Tersimpan
+↓
+Kembali ke Home.
+
+Jika memilih Beli Tiket:
+↓
+Pilih Tiket & Pembayaran
+↓
+Decision: "Pembayaran berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke proses pembayaran.
+
+Jika YA:
+↓
+Tiket Terbit
+↓
+Kembali ke Home.
+
+Jika pengguna sudah login sejak awal:
+
+- Langsung menuju keputusan pemilihan fitur tanpa mengulangi proses login.
+
+13.3 JALUR B — UPLOAD EVENT
+
+Halaman Home
+↓
+Upload Event
+↓
+Decision: "Jenis Pengguna?"
+
+Dua pilihan:
+
+A. Mahasiswa UNJ.
+
+B. External.
+
+Jalur Mahasiswa UNJ
+
+Login dengan NIM
+↓
+Verifikasi Akun
+↓
+Isi Formulir Event & Unggah Poster
+↓
+Pemeriksaan Data
+↓
+Decision: "Data Lengkap?"
+
+Jika TIDAK:
+
+- Kembali ke formulir event.
+
+Jika YA:
+↓
+Pembayaran
+↓
+Decision: "Pembayaran Berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke proses pembayaran.
+
+Jika YA:
+↓
+Publish Event
+↓
+Kembali ke Home.
+
+Jalur External
+
+Login dengan Email
+↓
+Verifikasi Akun
+↓
+Isi Formulir Event & Unggah Poster
+↓
+Pemeriksaan Data
+↓
+Decision: "Data Lengkap?"
+
+Jika TIDAK:
+
+- Kembali ke formulir event.
+
+Jika YA:
+↓
+Pembayaran
+↓
+Decision: "Pembayaran Berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke proses pembayaran.
+
+Jika YA:
+↓
+Publish Event
+↓
+Kembali ke Home.
+
+Kedua jalur harus berfungsi secara terpisah, tetapi hasil akhirnya terhubung ke database event yang sama.
+
+13.4 JALUR C — MENGGUNAKAN FITUR LAIN
+
+Halaman Home
+↓
+Menggunakan Fitur Lain
+↓
+Decision: "Sudah Login?"
+
+Jika TIDAK:
+↓
+Halaman Login
+↓
+Input Akun (Tamu)
+↓
+Decision: "Login Berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke Input Akun (Tamu).
+
+Jika YA:
+↓
+Halaman Pengguna.
+
+Jika pengguna sudah login:
+
+- Langsung menuju Halaman Pengguna.
+
+Kemudian:
+↓
+Decision: "Fitur Apa yang Dipilih?"
+
+Pilihan:
+
+A. Save Event.
+
+B. Beli Tiket.
+
+Jika memilih Save Event:
+↓
+Event Tersimpan
+↓
+Kembali ke Home.
+
+Jika memilih Beli Tiket:
+↓
+Pilih Tiket & Pembayaran
+↓
+Decision: "Pembayaran Berhasil?"
+
+Jika TIDAK:
+
+- Kembali ke proses pembayaran.
+
+Jika YA:
+↓
+Tiket Terbit
+↓
+Kembali ke Home.
+
+Jika tidak memilih fitur:
+
+- Kembali ke Home.
+
+13.5 IMPLEMENTASI DECISION POINT
+
+Setiap decision point wajib memiliki logika nyata.
+
+Gunakan:
+
+- Validasi kondisi.
+- State pengguna.
+- Status autentikasi.
+- Status kelengkapan data.
+- Status pembayaran.
+- Status publikasi.
+- Status tiket.
+
+Tidak boleh membuat tombol YES dan NO yang hanya mengubah tampilan tanpa mengubah kondisi aplikasi.
+
+---
+
+BAGIAN 14 — DATABASE DAN KETERHUBUNGAN DATA
+
+Buat sistem penyimpanan data terstruktur.
+
+Minimal gunakan entitas berikut:
+
+1. Users
+   
+   - User ID.
+   - Nama.
+   - Email.
+   - NIM jika tersedia.
+   - Nomor telepon.
+   - Role.
+   - Kategori pengguna.
+   - Foto profil.
+   - Status login.
+
+2. Events
+   
+   - Event ID.
+   - Judul.
+   - Deskripsi.
+   - Kategori.
+   - Poster.
+   - Tanggal.
+   - Waktu.
+   - Lokasi.
+   - Penyelenggara.
+   - Harga tiket.
+   - Kuota.
+   - Status publikasi.
+
+3. Saved Events
+   
+   - User ID.
+   - Event ID.
+   - Tanggal disimpan.
+
+4. Tickets
+   
+   - Ticket ID.
+   - User ID.
+   - Event ID.
+   - Jenis tiket.
+   - Jumlah.
+   - Harga.
+   - QR Code.
+   - Status tiket.
+
+5. Transactions
+   
+   - Transaction ID.
+   - User ID.
+   - Event ID.
+   - Total pembayaran.
+   - Metode pembayaran.
+   - Status pembayaran.
+   - Waktu transaksi.
+
+6. Press Releases
+   
+   - Press Release ID.
+   - Judul.
+   - Gambar.
+   - Isi.
+   - Tanggal.
+   - Penulis.
+   - Status publikasi.
+
+7. Notifications
+   
+   - Notification ID.
+   - User ID.
+   - Judul.
+   - Isi.
+   - Waktu.
+   - Status dibaca.
+
+Pastikan hubungan antardata berjalan dengan baik.
+
+Contoh:
+Ketika penyelenggara menerbitkan event, event tersebut harus otomatis muncul pada halaman Beranda Tamu, kalender, pencarian, kategori, dan daftar event milik penyelenggara.
+
+Ketika tamu menyimpan event, event tersebut harus masuk ke daftar Event Tersimpan milik akun tersebut.
+
+Ketika pembelian berhasil, tiket harus muncul di menu Tiket Saya.
+
+---
+
+BAGIAN 15 — TEKNOLOGI DAN IMPLEMENTASI
+
+Gunakan teknologi yang sesuai dengan kemampuan Google AI Studio Build.
+
+Prioritaskan:
+
+- React.js.
+- TypeScript.
+- Tailwind CSS.
+- React Router.
+- Lucide Icons.
+- Firebase Authentication jika autentikasi nyata diperlukan.
+- Firebase Firestore untuk database jika menggunakan backend.
+- Firebase Storage untuk poster dan foto profil.
+
+Gunakan struktur kode modular dan mudah dikembangkan.
+
+Penyimpanan data harus konsisten dan tidak menghilang ketika halaman di-refresh.
+
+Jika backend belum dikonfigurasi:
+
+- Buat mode demonstrasi menggunakan localStorage.
+- Gunakan data contoh yang realistis.
+- Buat simulasi login, verifikasi, dan pembayaran.
+- Beri label bahwa pembayaran dan autentikasi merupakan simulasi.
+- Jangan mengklaim transaksi uang sungguhan berhasil dilakukan.
+
+Untuk pembayaran nyata, integrasi payment gateway memerlukan konfigurasi dan kredensial resmi.
+
+Untuk OTP dan Google Login, gunakan autentikasi yang benar jika konfigurasi tersedia. Jika tidak, sediakan mode demo yang jelas.
+
+LARANGAN PENGGUNAAN AI
+
+Aplikasi UNJVERSE tidak membutuhkan fitur AI.
+
+Jangan:
+
+- Menggunakan Gemini API.
+- Menggunakan OpenAI API.
+- Membuat AI chatbot.
+- Membuat AI event recommendation.
+- Membuat AI content generator.
+- Menggunakan API AI eksternal.
+- Menambahkan fitur generatif yang tidak ada dalam desain.
+
+Google AI Studio hanya digunakan sebagai lingkungan untuk membangun aplikasi, bukan sebagai layanan AI yang dipanggil oleh aplikasi saat dijalankan.
+
+---
+
+BAGIAN 16 — DATA DEMO AWAL
+
+Isi aplikasi dengan data contoh yang realistis dan saling terhubung.
+
+Gunakan event:
+
+1. UNJ Art & Music Festival 2026.
+2. Seminar Nasional Inovasi Pendidikan.
+3. Workshop Kewirausahaan Mahasiswa.
+4. Talk Show INTEREST 2026.
+5. Workshop Public Speaking.
+
+Gunakan kategori:
+
+- Seminar.
+- Konser.
+- Lomba.
+- Workshop.
+- Kegiatan.
+
+Gunakan lokasi kampus UNJ yang relevan sebagai data demonstrasi.
+
+Tambahkan:
+
+- Poster berbeda untuk setiap event.
+- Deskripsi yang relevan.
+- Jadwal yang masuk akal.
+- Harga tiket dan kuota.
+- Nama penyelenggara.
+- Status publikasi.
+
+Buat setidaknya:
+
+- Satu akun tamu.
+- Satu akun penyelenggara internal.
+- Satu akun penyelenggara eksternal.
+
+Akun demo harus bisa digunakan untuk menguji setiap jalur pada flowchart.
+
+---
+
+BAGIAN 17 — QUALITY CONTROL DAN PENGUJIAN
+
+Sebelum menyelesaikan aplikasi, lakukan pemeriksaan menyeluruh.
+
+A. Pemeriksaan Desain
+
+Pastikan:
+
+- Warna sesuai PDF.
+- Logo dan identitas UNJVERSE konsisten.
+- Halaman login sesuai desain halaman 2.
+- Beranda Tamu dan Penyelenggara sesuai halaman 3.
+- Search dan kategori sesuai halaman 4.
+- Kalender, detail event, dan pembelian tiket sesuai halaman 5.
+- Landing page sesuai halaman 6.
+- Press Release dan profil sesuai halaman 7.
+
+Jangan menghilangkan halaman yang sudah dirancang.
+
+B. Pemeriksaan Flowchart
+
+Uji seluruh jalur:
+
+1. Membuka aplikasi dan masuk ke Home.
+2. Memilih hanya melihat event.
+3. Melihat detail event.
+4. Menyimpan event tanpa login.
+5. Login sebagai tamu.
+6. Menyimpan event setelah login.
+7. Membeli tiket.
+8. Pembayaran gagal dan mencoba kembali.
+9. Pembayaran berhasil dan tiket terbit.
+10. Upload event sebagai Mahasiswa UNJ.
+11. Upload event sebagai External.
+12. Verifikasi akun.
+13. Formulir tidak lengkap.
+14. Memperbaiki formulir.
+15. Pemeriksaan data berhasil.
+16. Pembayaran publikasi gagal.
+17. Pembayaran publikasi berhasil.
+18. Event berhasil dipublikasikan.
+19. Menggunakan fitur lain.
+20. Kembali ke Home.
+
+Pastikan tidak ada alur yang buntu.
+
+C. Pemeriksaan Interaksi
+
+Uji semua:
+
+- Tombol.
+- Form.
+- Dropdown.
+- Kalender.
+- Pencarian.
+- Filter.
+- Upload gambar.
+- Modal.
+- Navigasi.
+- Validasi.
+- Penyimpanan data.
+
+Pastikan tidak ada error ketika berpindah halaman.
+
+D. Pemeriksaan Responsivitas
+
+Uji pada:
+
+- Smartphone.
+- Tablet.
+- Desktop.
+
+Pastikan elemen tidak bertumpuk, terpotong, atau keluar dari layar.
+
+---
+
+BAGIAN 18 — INSTRUKSI FINAL YANG WAJIB DIPATUHI
+
+Bangun aplikasi UNJVERSE secara menyeluruh berdasarkan kedua PDF yang diberikan.
+
+PRIORITAS PERTAMA: KESESUAIAN DESAIN.
+
+Jangan mengubah tampilan yang sudah dirancang.
+
+PRIORITAS KEDUA: KESESUAIAN FLOWCHART.
+
+Jangan mengubah urutan proses dan jalur keputusan.
+
+PRIORITAS KETIGA: FUNGSIONALITAS.
+
+Semua fitur harus bisa digunakan dan saling terhubung.
+
+Jangan hanya membuat halaman beranda. Bangun keseluruhan aplikasi dari halaman awal sampai seluruh proses berakhir.
+
+Jangan mengganti desain dengan versi yang menurut sistem lebih modern. Jangan membuat fitur tambahan yang mengubah struktur desain. Jangan menghilangkan elemen yang terlihat pada PDF.
+
+Jika suatu fitur membutuhkan konfigurasi eksternal, buat implementasi demonstrasi yang berfungsi tanpa mengubah alur asli.
+
+Hasil akhir harus berupa aplikasi UNJVERSE yang:
+
+- Memiliki desain visual sesuai PDF Design.
+- Memiliki alur navigasi sesuai PDF Flowchart.
+- Memiliki dua jenis pengguna utama, yaitu Tamu dan Penyelenggara.
+- Memiliki fitur pencarian, kalender, event, tiket, pembayaran, upload event, dan press release.
+- Memiliki data yang terhubung.
+- Memiliki seluruh tombol dan interaksi yang berfungsi.
+- Dapat dijalankan dan didemonstrasikan secara langsung.
+
+JANGAN BERHENTI PADA PEMBUATAN UI. SELESAIKAN IMPLEMENTASI FUNGSIONAL SELURUH HALAMAN DAN SELURUH ALUR APLIKASI.
