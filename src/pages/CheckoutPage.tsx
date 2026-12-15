@@ -102,6 +102,7 @@ export const CheckoutPage: React.FC = () => {
     ? Math.max(0, activeTier.quota - activeTier.sold)
     : 0;
   const totalAmount = activeTier ? activeTier.price * quantity : 0;
+  const isFreeOrder = totalAmount === 0;
 
   const handleContinueToCheckout = () => {
     setErrorMsg(null);
@@ -120,9 +121,32 @@ export const CheckoutPage: React.FC = () => {
     e.preventDefault();
     setErrorMsg(null);
     if (!buyerName.trim() || !isValidEmail(buyerEmail) || !buyerPhone.trim()) {
-      setErrorMsg('Lengkapi nama pembeli, email yang valid, dan nomor HP.');
+      setErrorMsg('Lengkapi nama lengkap, email yang valid, dan nomor HP.');
       return;
     }
+
+    if (isFreeOrder && activeTier) {
+      const result = purchaseTickets({
+        eventId: event.id,
+        tierId: activeTier.id,
+        quantity,
+        buyerName,
+        buyerEmail,
+        buyerPhone,
+        paymentMethod: 'Pendaftaran Gratis',
+        simulateSuccess: true,
+      });
+
+      if (!result.success || !result.ticket) {
+        setErrorMsg(result.error || 'Gagal menerbitkan e-ticket gratis.');
+        return;
+      }
+
+      setIssuedTicket(result.ticket);
+      setStep('success');
+      return;
+    }
+
     setStep('payment');
   };
 
@@ -169,15 +193,28 @@ export const CheckoutPage: React.FC = () => {
           </button>
         )}
 
-        {/* Step Indicator */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center text-[10px] sm:text-[11px] font-bold">
-          {[
-            { key: 'select', label: '1. Tiket' },
-            { key: 'checkout', label: '2. Data' },
-            { key: 'payment', label: '3. Bayar' },
-            { key: 'success', label: '4. E-Ticket' },
-          ].map((item, idx) => {
-            const order = ['select', 'checkout', 'payment', 'success'];
+        {/* Step Indicator: 3 steps for free events, 4 steps for paid events */}
+        <div
+          className={`grid ${
+            isFreeOrder ? 'grid-cols-3' : 'grid-cols-4'
+          } gap-1.5 sm:gap-2 text-center text-[10px] sm:text-[11px] font-bold`}
+        >
+          {(isFreeOrder
+            ? [
+                { key: 'select', label: '1. Tiket' },
+                { key: 'checkout', label: '2. Data' },
+                { key: 'success', label: '3. E-Ticket' },
+              ]
+            : [
+                { key: 'select', label: '1. Tiket' },
+                { key: 'checkout', label: '2. Data' },
+                { key: 'payment', label: '3. Bayar' },
+                { key: 'success', label: '4. E-Ticket' },
+              ]
+          ).map((item, idx) => {
+            const order = isFreeOrder
+              ? ['select', 'checkout', 'success']
+              : ['select', 'checkout', 'payment', 'success'];
             const currentIdx = order.indexOf(step);
             const active = idx <= currentIdx;
             return (
@@ -220,7 +257,7 @@ export const CheckoutPage: React.FC = () => {
                   src={event.posterUrl}
                   alt={event.title}
                   referrerPolicy="no-referrer"
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover object-top shrink-0"
                 />
                 <div className="min-w-0">
                   <h1 className="font-display font-extrabold text-base sm:text-lg text-[#0B2E22] line-clamp-2">
@@ -314,9 +351,11 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-slate-500">Total Pembayaran</p>
+                  <p className="text-xs text-slate-500">
+                    {isFreeOrder ? 'Biaya Pendaftaran' : 'Total Pembayaran'}
+                  </p>
                   <p className="font-display font-extrabold text-lg sm:text-xl text-[#085E45] tabular-nums">
-                    {totalAmount === 0 ? 'Gratis' : formatRupiah(totalAmount)}
+                    {isFreeOrder ? 'Gratis' : formatRupiah(totalAmount)}
                   </p>
                 </div>
                 <button
@@ -325,7 +364,7 @@ export const CheckoutPage: React.FC = () => {
                   disabled={remainingQuota === 0}
                   className="px-5 sm:px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 disabled:opacity-50 text-white font-display font-bold text-sm transition-all cursor-pointer"
                 >
-                  Lanjut Checkout
+                  {isFreeOrder ? 'Lanjut Isi Data' : 'Lanjut Checkout'}
                 </button>
               </div>
             </motion.div>
@@ -396,45 +435,48 @@ export const CheckoutPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                <h2 className="font-display font-bold text-sm text-[#0B2E22]">
-                  Metode Pembayaran
-                </h2>
-                <div className="space-y-2">
-                  {PAYMENT_METHODS.map((method) => (
-                    <button
-                      key={method}
-                      type="button"
-                      onClick={() => setPaymentMethod(method)}
-                      className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between cursor-pointer ${
-                        paymentMethod === method
-                          ? 'border-[#085E45] bg-[#eef5f0] text-[#0B2E22] font-bold'
-                          : 'border-slate-200 text-slate-700 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <CreditCard className="w-4 h-4 text-[#085E45]" />
-                        {method}
-                      </span>
-                      {paymentMethod === method && (
-                        <Check className="w-4 h-4 text-[#085E45]" />
-                      )}
-                    </button>
-                  ))}
+              {!isFreeOrder && (
+                <div className="space-y-2.5">
+                  <h2 className="font-display font-bold text-sm text-[#0B2E22]">
+                    Metode Pembayaran
+                  </h2>
+                  <div className="space-y-2">
+                    {PAYMENT_METHODS.map((method) => (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setPaymentMethod(method)}
+                        className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between cursor-pointer ${
+                          paymentMethod === method
+                            ? 'border-[#085E45] bg-[#eef5f0] text-[#0B2E22] font-bold'
+                            : 'border-slate-200 text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <CreditCard className="w-4 h-4 text-[#085E45]" />
+                          {method}
+                        </span>
+                        {paymentMethod === method && (
+                          <Check className="w-4 h-4 text-[#085E45]" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <button
                 type="submit"
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm transition-all cursor-pointer"
               >
-                Lanjut ke Pembayaran (
-                {totalAmount === 0 ? 'Gratis' : formatRupiah(totalAmount)})
+                {isFreeOrder
+                  ? 'Dapatkan E-Ticket Gratis'
+                  : `Lanjut ke Pembayaran (${formatRupiah(totalAmount)})`}
               </button>
             </motion.form>
           )}
 
-          {step === 'payment' && activeTier && (
+          {!isFreeOrder && step === 'payment' && activeTier && (
             <motion.div
               key="payment"
               variants={subViewVariants}
@@ -514,10 +556,14 @@ export const CheckoutPage: React.FC = () => {
 
                 <div>
                   <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
-                    Pembelian Berhasil!
+                    {issuedTicket.totalPrice === 0
+                      ? 'Pendaftaran Berhasil!'
+                      : 'Pembelian Berhasil!'}
                   </h1>
                   <p className="text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
-                    Tiket Anda telah terbit dan tersimpan di menu Tiket Saya.
+                    {issuedTicket.totalPrice === 0
+                      ? `E-Ticket gratis Anda telah terbit dan dikirim ke ${issuedTicket.buyerEmail}, serta tersimpan di menu Tiket Saya.`
+                      : 'Tiket Anda telah terbit dan tersimpan di menu Tiket Saya.'}
                   </p>
                 </div>
 

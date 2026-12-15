@@ -246,6 +246,22 @@ export const INITIAL_EVENTS: CampusEvent[] = [
 // Press Release berisi dokumentasi & liputan event yang sudah lewat
 export const INITIAL_PRESS_RELEASES: PressRelease[] = [
   {
+    id: 'pr-self-legislation-2026',
+    title: 'Self Legislation 2026: Manage Your Time, Bright Your Future',
+    category: 'Kegiatan',
+    imageUrl: '/assets/aistudio/selfleg_e1dda330.jpeg',
+    summary:
+      'Seminar manajemen waktu dan pengembangan diri bersama Musfiah Saidah, S.Sos, M.Si sukses digelar gratis pada 14 November 2026 di Aula Maftuchah Yusuf UNJ.',
+    content:
+      'Self Legislation 2026 bertema "Manage Your Time, Bright Your Future" telah sukses diselenggarakan pada Sabtu, 14 November 2026 pukul 09.00–13.20 WIB di Aula Maftuchah Yusuf, Lantai 2 Gedung Dewi Sartika, Universitas Negeri Jakarta.\n\nKegiatan terbuka dan gratis (HTM Free) ini menghadirkan pembicara Musfiah Saidah, S.Sos, M.Si (Academic Content Creator) yang mengupas tuntas strategi mengelola waktu, prioritas akademik, dan produktivitas mahasiswa. Acara dipandu oleh moderator Anindya Aaqila NRP serta MC Mischa Reyhana dan Oliver Rafa A dengan dukungan penuh berbagai media partner dan sponsor kampus.',
+    date: '2026-11-14',
+    location: 'Aula Maftuchah Yusuf Lt. 2, Gedung Dewi Sartika UNJ',
+    authorId: 'org-bem-unj',
+    authorName: 'Panitia Self Legislation UNJ',
+    status: 'Published',
+    createdAt: '2026-11-15T09:00:00.000Z',
+  },
+  {
     id: 'pr-narasi-2026',
     title: 'NARASI 2026: From Written Words to Visual World bersama Yandy Laurens',
     category: 'Event',

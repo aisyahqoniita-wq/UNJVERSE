@@ -101,14 +101,14 @@ interface UnjverseContextValue {
 const UnjverseContext = createContext<UnjverseContextValue | undefined>(undefined);
 
 const STORAGE_KEYS = {
-  USERS: 'unjverse_v3_users',
-  CURRENT_USER: 'unjverse_v3_current_user',
-  EVENTS: 'unjverse_v3_events',
-  SAVED: 'unjverse_v3_saved',
-  TICKETS: 'unjverse_v3_tickets',
-  TRANSACTIONS: 'unjverse_v3_transactions',
-  PRESS_RELEASES: 'unjverse_v3_press_releases',
-  NOTIFICATIONS: 'unjverse_v3_notifications',
+  USERS: 'unjverse_v4_users',
+  CURRENT_USER: 'unjverse_v4_current_user',
+  EVENTS: 'unjverse_v4_events',
+  SAVED: 'unjverse_v4_saved',
+  TICKETS: 'unjverse_v4_tickets',
+  TRANSACTIONS: 'unjverse_v4_transactions',
+  PRESS_RELEASES: 'unjverse_v4_press_releases',
+  NOTIFICATIONS: 'unjverse_v4_notifications',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -528,7 +528,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
 
     addNotification({
       userId: currentUser.id,
-      title: 'Pembayaran Berhasil',
+      title: totalPrice === 0 ? 'E-Ticket Gratis Terbit' : 'Pembayaran Berhasil',
       description: `Tiket ${ticketId} untuk "${targetEvent.title}" telah disimpan di menu Tiket Saya.`,
       type: 'ticket',
     });

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   Bell,
   Bookmark,
   Calendar,
+  Camera,
   CheckCircle2,
   ChevronRight,
   Edit3,
@@ -15,6 +17,7 @@ import {
   RotateCcw,
   Settings,
   Ticket as TicketIcon,
+  Trash2,
   User as UserIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -22,7 +25,12 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { NotificationDrawer } from '../components/NotificationDrawer';
 import { useUnjverse } from '../context/UnjverseContext';
-import { formatFullIndonesianDate, formatRupiah } from '../utils/formatters';
+import { PenyelenggaraCategory, TamuCategory } from '../types/unjverse';
+import {
+  formatFullIndonesianDate,
+  formatRupiah,
+  isValidEmail,
+} from '../utils/formatters';
 import { subViewVariants } from '../utils/motion';
 
 type ProfileTab =
@@ -59,16 +67,28 @@ export const ProfilPage: React.FC = () => {
   const [notifOpen, setNotifOpen] = useState(false);
 
   const [editName, setEditName] = useState(currentUser?.name || '');
+  const [editNim, setEditNim] = useState(currentUser?.nim || '');
+  const [editUsername, setEditUsername] = useState(currentUser?.username || '');
   const [editPhone, setEditPhone] = useState(currentUser?.phone || '');
   const [editEmail, setEditEmail] = useState(currentUser?.email || '');
+  const [editCategory, setEditCategory] = useState<TamuCategory | PenyelenggaraCategory>(
+    currentUser?.category || 'Mahasiswa UNJ'
+  );
+  const [editAvatarUrl, setEditAvatarUrl] = useState(currentUser?.avatarUrl || '');
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currentUser) {
       navigate('/pilih-peran');
     } else {
       setEditName(currentUser.name);
+      setEditNim(currentUser.nim || '');
+      setEditUsername(currentUser.username || '');
       setEditPhone(currentUser.phone);
       setEditEmail(currentUser.email);
+      setEditCategory(currentUser.category);
+      setEditAvatarUrl(currentUser.avatarUrl || '');
+      setProfileError(null);
     }
   }, [currentUser, navigate]);
 
@@ -118,12 +138,64 @@ export const ProfilPage: React.FC = () => {
     0
   );
 
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfileError(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawDataUrl = reader.result;
+      if (typeof rawDataUrl !== 'string') return;
+
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 360;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          setEditAvatarUrl(canvas.toDataURL('image/jpeg', 0.85));
+        } else {
+          setEditAvatarUrl(rawDataUrl);
+        }
+      };
+      img.onerror = () => setEditAvatarUrl(rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    setProfileError(null);
+
+    if (!editName.trim()) {
+      setProfileError('Nama lengkap tidak boleh kosong.');
+      return;
+    }
+    if (!isValidEmail(editEmail)) {
+      setProfileError('Format email tidak valid.');
+      return;
+    }
+    if (!editPhone.trim()) {
+      setProfileError('Nomor handphone tidak boleh kosong.');
+      return;
+    }
+
     updateCurrentUser({
-      name: editName.trim() || currentUser.name,
-      phone: editPhone.trim() || currentUser.phone,
-      email: editEmail.trim() || currentUser.email,
+      name: editName.trim(),
+      nim: editNim.trim() || undefined,
+      username: isOrganizer ? editUsername.trim() || undefined : currentUser.username,
+      phone: editPhone.trim(),
+      email: editEmail.trim(),
+      category: editCategory,
+      avatarUrl: editAvatarUrl || undefined,
     });
     setActiveTab(isOrganizer ? 'events' : 'tickets');
   };
@@ -167,8 +239,16 @@ export const ProfilPage: React.FC = () => {
 
           <div className="px-4 sm:px-6 pb-6 -mt-12 relative z-10 text-center flex flex-col items-center">
             <div className="relative">
-              <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-full bg-[#e8f2ee] text-[#085E45] flex items-center justify-center border-4 border-white shadow-md">
-                <UserIcon className="w-10 h-10 sm:w-11 sm:h-11" />
+              <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-full bg-[#e8f2ee] text-[#085E45] flex items-center justify-center border-4 border-white shadow-md overflow-hidden">
+                {currentUser.avatarUrl ? (
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={currentUser.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="w-10 h-10 sm:w-11 sm:h-11" />
+                )}
               </div>
               <button
                 type="button"
@@ -597,45 +677,161 @@ export const ProfilPage: React.FC = () => {
                   onSubmit={handleSaveProfile}
                   className="space-y-4"
                 >
-                  <h2 className="font-display font-bold text-lg text-[#0B2E22]">
-                    Data Diri Akun
-                  </h2>
                   <div>
-                    <label className="block text-xs font-bold text-[#0B2E22] mb-1">
-                      Nama Lengkap
-                    </label>
-                    <input
-                      type="text"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                    />
+                    <h2 className="font-display font-bold text-lg text-[#0B2E22]">
+                      Edit Profil &amp; Data Diri
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Perbarui foto profil, NIM, kategori, dan informasi kontak akun Anda.
+                    </p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[#0B2E22] mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={editEmail}
-                      onChange={(e) => setEditEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                    />
+
+                  {profileError && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                      <span>{profileError}</span>
+                    </div>
+                  )}
+
+                  {/* Foto Profil Upload */}
+                  <div className="p-3.5 rounded-2xl bg-[#F7F8F4] border border-slate-200/80 flex flex-wrap items-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-[#e8f2ee] text-[#085E45] flex items-center justify-center overflow-hidden border-2 border-white shadow-xs shrink-0">
+                      {editAvatarUrl ? (
+                        <img
+                          src={editAvatarUrl}
+                          alt="Preview Foto Profil"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <UserIcon className="w-7 h-7" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <p className="text-xs font-bold text-[#0B2E22]">Foto Profil</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white text-xs font-bold cursor-pointer transition-colors">
+                          <Camera className="w-3.5 h-3.5 text-[#F7DC3D]" />
+                          {editAvatarUrl ? 'Ganti Foto' : 'Unggah Foto'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarUpload}
+                            className="hidden"
+                          />
+                        </label>
+                        {editAvatarUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setEditAvatarUrl('')}
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[#0B2E22] mb-1">
-                      Nomor Handphone
-                    </label>
-                    <input
-                      type="tel"
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                    />
+
+                  <div className="grid sm:grid-cols-2 gap-3.5">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                        Nama Lengkap *
+                      </label>
+                      <input
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                        NIM (Nomor Induk Mahasiswa)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: 1313624001"
+                        value={editNim}
+                        onChange={(e) => setEditNim(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-[#085E45]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                        Kategori Akun
+                      </label>
+                      <select
+                        value={editCategory}
+                        onChange={(e) =>
+                          setEditCategory(
+                            e.target.value as TamuCategory | PenyelenggaraCategory
+                          )
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#085E45]"
+                      >
+                        {isOrganizer ? (
+                          <>
+                            <option value="Internal">Internal</option>
+                            <option value="Eksternal">Eksternal</option>
+                          </>
+                        ) : (
+                          <>
+                            <option value="Mahasiswa UNJ">Mahasiswa UNJ</option>
+                            <option value="Luar UNJ/Umum">Luar UNJ/Umum</option>
+                          </>
+                        )}
+                      </select>
+                    </div>
+
+                    {isOrganizer && (
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                          Username Penyelenggara
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: bemunj"
+                          value={editUsername}
+                          onChange={(e) => setEditUsername(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        value={editEmail}
+                        onChange={(e) => setEditEmail(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#0B2E22] mb-1">
+                        Nomor Handphone *
+                      </label>
+                      <input
+                        type="tel"
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
+                      />
+                    </div>
                   </div>
+
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white text-sm font-bold cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white text-sm font-bold cursor-pointer transition-colors"
                   >
                     Simpan Perubahan
                   </button>

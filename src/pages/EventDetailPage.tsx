@@ -267,7 +267,10 @@ export const EventDetailPage: React.FC = () => {
                     className="flex-1 px-6 py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
                   >
                     <Ticket className="w-4 h-4 text-[#F7DC3D]" />
-                    Beli Tiket
+                    {event.ticketTiers.length > 0 &&
+                    event.ticketTiers.every((t) => t.price === 0)
+                      ? 'Daftar Tiket Gratis'
+                      : 'Beli Tiket'}
                   </button>
                 )}
               </div>
