@@ -213,7 +213,7 @@ export const LoginTamuPage: React.FC = () => {
                     setCategory(cat);
                     setErrorMsg(null);
                   }}
-                  className={`relative py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer truncate ${
+                  className={`relative isolate py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer truncate ${
                     active ? 'text-[#0B2E22]' : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
                   }`}
                 >
@@ -221,7 +221,7 @@ export const LoginTamuPage: React.FC = () => {
                     <motion.span
                       layoutId="tamuCatPill"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] shadow-xs"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] shadow-xs z-0"
                     />
                   )}
                   <span className="relative z-10">{cat}</span>

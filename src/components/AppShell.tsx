@@ -70,7 +70,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <nav className="hidden md:flex items-center gap-1.5">
               <Link
                 to="/"
-                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`relative isolate px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
                   isBeranda ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
@@ -78,14 +78,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   <motion.span
                     layoutId="desktopNavPill"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                    className="absolute inset-0 rounded-xl bg-white/15 z-0"
                   />
                 )}
-                Beranda
+                <span className="relative z-10">Beranda</span>
               </Link>
               <Link
                 to="/press-release"
-                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`relative isolate px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
                   isPress ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
@@ -93,15 +93,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   <motion.span
                     layoutId="desktopNavPill"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                    className="absolute inset-0 rounded-xl bg-white/15 z-0"
                   />
                 )}
-                Press Release
+                <span className="relative z-10">Press Release</span>
               </Link>
               <button
                 type="button"
                 onClick={handleProfileClick}
-                className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative isolate px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   isProfil ? 'text-[#F7DC3D]' : 'text-white/85 hover:text-white'
                 }`}
               >
@@ -109,10 +109,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   <motion.span
                     layoutId="desktopNavPill"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-white/15 -z-10"
+                    className="absolute inset-0 rounded-xl bg-white/15 z-0"
                   />
                 )}
-                {currentUser ? 'Profil' : 'Masuk / Profil'}
+                <span className="relative z-10">{currentUser ? 'Profil' : 'Masuk / Profil'}</span>
               </button>
             </nav>
           </div>

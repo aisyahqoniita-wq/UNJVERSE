@@ -63,7 +63,7 @@ export const PressReleasePage: React.FC = () => {
     editingPr?.relatedEventId || ''
   );
   const [prImageUrl, setPrImageUrl] = useState(
-    editingPr?.imageUrl || '/src/assets/images/poster_art_music_1797352394076.jpg'
+    editingPr?.imageUrl || '/src/assets/images/doc_art_music_unj_1797360534013.jpg'
   );
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -472,17 +472,17 @@ export const PressReleasePage: React.FC = () => {
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCat(cat)}
-                      className={`relative px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`relative isolate px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                         active
-                          ? 'text-white'
-                          : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
+                          ? 'text-white border-[#085E45]'
+                          : 'bg-white text-[#0B2E22] border-slate-200 hover:border-[#085E45]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="pressCatPill"
                           transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-full bg-[#085E45] -z-10"
+                          className="absolute inset-0 rounded-full bg-[#085E45] shadow-xs z-0"
                         />
                       )}
                       <span className="relative z-10">{cat}</span>

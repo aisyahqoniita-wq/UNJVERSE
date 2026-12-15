@@ -43,20 +43,20 @@ const EVENT_CATEGORIES: EventCategory[] = [
 
 const PRESET_POSTERS = [
   {
-    label: 'Kampus UNJ',
-    url: '/src/assets/images/hero_campus_unj_1797352393297.jpg',
+    label: 'Kompetisi & Kampus',
+    url: '/src/assets/images/doc_debat_prestasi_unj_1797360536383.jpg',
   },
   {
     label: 'Festival Musik',
-    url: '/src/assets/images/poster_art_music_1797352394076.jpg',
+    url: '/src/assets/images/doc_art_music_unj_1797360534013.jpg',
   },
   {
     label: 'Seminar',
-    url: '/src/assets/images/poster_seminar_pendidikan_1797352395162.jpg',
+    url: '/src/assets/images/doc_seminar_pendidikan_unj_1797360534372.jpg',
   },
   {
-    label: 'Workshop',
-    url: '/src/assets/images/poster_workshop_kewirausahaan_1797352394621.jpg',
+    label: 'Workshop & Bazar',
+    url: '/src/assets/images/doc_kewirausahaan_bazar_unj_1797360536477.jpg',
   },
 ];
 

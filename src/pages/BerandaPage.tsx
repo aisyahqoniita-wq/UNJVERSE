@@ -275,17 +275,17 @@ export const BerandaPage: React.FC = () => {
                   key={cat.label}
                   type="button"
                   onClick={() => setSelectedCategory(cat.label)}
-                  className={`relative px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`relative isolate px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer border ${
                     active
-                      ? 'text-white'
-                      : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
+                      ? 'text-white border-[#085E45]'
+                      : 'bg-white text-[#0B2E22] border-slate-200 hover:border-[#085E45]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="berandaCatPill"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-full bg-[#085E45] shadow-xs -z-10"
+                      className="absolute inset-0 rounded-full bg-[#085E45] shadow-xs z-0"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">

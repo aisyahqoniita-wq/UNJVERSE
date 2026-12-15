@@ -63,7 +63,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Festival seni dan musik tahunan di Universitas Negeri Jakarta yang menghadirkan kolaborasi band mahasiswa, pameran seni rupa kontemporer, bazar kreatif UMKM kampus, serta penampilan bintang tamu spesial di Lapangan Rektorat UNJ.',
     category: 'Konser',
     faculty: 'Unit Kemahasiswaan',
-    posterUrl: '/src/assets/images/poster_art_music_1797352394076.jpg',
+    posterUrl: '/src/assets/images/doc_art_music_unj_1797360534013.jpg',
     date: '2026-12-18',
     startTime: '16:00',
     endTime: '22:00',
@@ -102,7 +102,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Forum ilmiah nasional bersama pakar pendidikan dan praktisi pembelajaran untuk membahas kurikulum adaptif, literasi digital mahasiswa, serta inovasi pengajaran.',
     category: 'Seminar',
     faculty: 'FIP',
-    posterUrl: '/src/assets/images/poster_seminar_pendidikan_1797352395162.jpg',
+    posterUrl: '/src/assets/images/doc_seminar_pendidikan_unj_1797360534372.jpg',
     date: '2026-12-15',
     startTime: '08:30',
     endTime: '12:30',
@@ -141,7 +141,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Talk show inspiratif yang menghadirkan pembicara dari berbagai latar belakang budaya dan industri komunikasi untuk membuka wawasan lintas budaya serta memperluas perspektif mahasiswa UNJ.',
     category: 'Talkshow',
     faculty: 'FIS',
-    posterUrl: '/src/assets/images/poster_talkshow_interest_1797352395495.jpg',
+    posterUrl: '/src/assets/images/doc_talkshow_interest_unj_1797360535327.jpg',
     date: '2026-12-15',
     startTime: '13:00',
     endTime: '16:00',
@@ -180,7 +180,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Diskusi santai dan studi kasus strategi komunikasi publik di era digital bersama alumni Ilmu Komunikasi FIS UNJ.',
     category: 'Talkshow',
     faculty: 'FIS',
-    posterUrl: '/src/assets/images/poster_talkshow_interest_1797352395495.jpg',
+    posterUrl: '/src/assets/images/doc_talkshow_interest_unj_1797360535327.jpg',
     date: '2026-12-19',
     startTime: '09:00',
     endTime: '12:00',
@@ -211,7 +211,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Pelatihan praktis teknik berbicara di depan umum, penguasaan panggung, artikulasi vokal, serta penyusunan presentasi bersama mentor komunikasi.',
     category: 'Workshop',
     faculty: 'FBS',
-    posterUrl: '/src/assets/images/poster_public_speaking_1797352396140.jpg',
+    posterUrl: '/src/assets/images/doc_public_speaking_unj_1797360534998.jpg',
     date: '2026-12-15',
     startTime: '15:00',
     endTime: '18:00',
@@ -242,7 +242,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Program pelatihan bisnis mahasiswa untuk merancang Lean Canvas, validasi pasar produk kampus, dan sesi pitching bersama mentor.',
     category: 'Workshop',
     faculty: 'FE',
-    posterUrl: '/src/assets/images/poster_workshop_kewirausahaan_1797352394621.jpg',
+    posterUrl: '/src/assets/images/doc_kewirausahaan_bazar_unj_1797360536477.jpg',
     date: '2026-12-21',
     startTime: '08:00',
     endTime: '14:00',
@@ -281,7 +281,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
       'Ajang kompetisi debat mahasiswa tingkat nasional bertema kebijakan publik dan transformasi pendidikan berkelanjutan memperebutkan Piala Rektor UNJ.',
     category: 'Lomba',
     faculty: 'FIS',
-    posterUrl: '/src/assets/images/hero_campus_unj_1797352393297.jpg',
+    posterUrl: '/src/assets/images/doc_debat_prestasi_unj_1797360536383.jpg',
     date: '2026-12-26',
     startTime: '09:00',
     endTime: '17:00',
@@ -312,7 +312,7 @@ export const INITIAL_PRESS_RELEASES: PressRelease[] = [
     id: 'pr-interest-2026',
     title: 'INTEREST 2026: Nusantara dalam Kolaborasi',
     category: 'Event',
-    imageUrl: '/src/assets/images/poster_talkshow_interest_1797352395495.jpg',
+    imageUrl: '/src/assets/images/doc_talkshow_interest_unj_1797360535327.jpg',
     summary:
       'Festival komunikasi di UNJ yang mengangkat budaya nasional melalui pameran, talkshow, dan berbagai pertunjukan menarik!',
     content:
@@ -329,7 +329,7 @@ export const INITIAL_PRESS_RELEASES: PressRelease[] = [
     id: 'pr-art-music-2026',
     title: 'UNJ Art & Music Festival 2026 Siap Digelar di Kampus A',
     category: 'Event',
-    imageUrl: '/src/assets/images/poster_art_music_1797352394076.jpg',
+    imageUrl: '/src/assets/images/doc_art_music_unj_1797360534013.jpg',
     summary:
       'Festival seni dan musik UNJ kembali hadir dengan panggung kolaborasi lintas fakultas dan bazar kreatif mahasiswa.',
     content:
@@ -346,7 +346,7 @@ export const INITIAL_PRESS_RELEASES: PressRelease[] = [
     id: 'pr-bazar-kuliner-2026',
     title: 'Bazar Kuliner Nusantara & Wirausaha Mahasiswa 2026',
     category: 'Kegiatan',
-    imageUrl: '/src/assets/images/poster_workshop_kewirausahaan_1797352394621.jpg',
+    imageUrl: '/src/assets/images/doc_kewirausahaan_bazar_unj_1797360536477.jpg',
     summary:
       'Nikmati beragam kuliner khas Indonesia dan karya UMKM binaan mahasiswa dalam satu kegiatan kewirausahaan di UNJ.',
     content:
@@ -363,7 +363,7 @@ export const INITIAL_PRESS_RELEASES: PressRelease[] = [
     id: 'pr-debat-juara-2026',
     title: 'Delegasi UNJ Raih Juara 1 Lomba Debat Nasional 2026',
     category: 'Prestasi',
-    imageUrl: '/src/assets/images/hero_campus_unj_1797352393297.jpg',
+    imageUrl: '/src/assets/images/doc_debat_prestasi_unj_1797360536383.jpg',
     summary:
       'Tim debat mahasiswa Universitas Negeri Jakarta meraih gelar juara pertama tingkat nasional.',
     content:
