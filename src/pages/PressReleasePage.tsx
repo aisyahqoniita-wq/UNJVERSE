@@ -63,7 +63,8 @@ export const PressReleasePage: React.FC = () => {
     editingPr?.relatedEventId || ''
   );
   const [prImageUrl, setPrImageUrl] = useState(
-    editingPr?.imageUrl || '/src/assets/images/doc_art_music_unj_1797360534013.jpg'
+    editingPr?.imageUrl ||
+      '/assets/aistudio/WhatsApp_Image_2026-12-16_at_02.10.30_17509ddd.jpeg'
   );
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -196,17 +197,23 @@ export const PressReleasePage: React.FC = () => {
             exit="exit"
             className="max-w-3xl mx-auto bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10 mb-8"
           >
-            <div className="relative">
+            <div className="relative h-72 sm:h-96 bg-[#0B2E22] overflow-hidden flex items-center justify-center">
+              <img
+                src={selectedArticle.imageUrl}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-110"
+              />
               <img
                 src={selectedArticle.imageUrl}
                 alt={selectedArticle.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-56 sm:h-80 object-cover"
+                className="relative z-10 max-h-full w-full object-contain"
               />
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="absolute top-4 left-4 px-3.5 py-2 rounded-xl bg-[#0B2E22]/80 hover:bg-[#0B2E22] text-white text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-xs cursor-pointer"
+                className="absolute top-4 left-4 z-20 px-3.5 py-2 rounded-xl bg-[#0B2E22]/85 hover:bg-[#0B2E22] text-white text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-xs cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Kembali
@@ -508,7 +515,7 @@ export const PressReleasePage: React.FC = () => {
                       src={pr.imageUrl}
                       alt={pr.title}
                       referrerPolicy="no-referrer"
-                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0"
+                      className="w-24 h-28 sm:w-28 sm:h-32 rounded-xl object-cover object-top shrink-0"
                     />
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>

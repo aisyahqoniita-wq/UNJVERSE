@@ -802,7 +802,7 @@ export const ProfilPage: React.FC = () => {
                     atau publikasi event, hubungi tim layanan kami:
                   </p>
                   <p className="font-semibold text-[#085E45]">
-                    Email: sevorteam@gmail.com · Instagram: @unjverse
+                    Email: sevorateam@gmail.com · Instagram: @unjverse
                   </p>
                 </motion.div>
               )}

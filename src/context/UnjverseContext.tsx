@@ -101,34 +101,15 @@ interface UnjverseContextValue {
 const UnjverseContext = createContext<UnjverseContextValue | undefined>(undefined);
 
 const STORAGE_KEYS = {
-  USERS: 'unjverse_v2_users',
-  CURRENT_USER: 'unjverse_v2_current_user',
-  EVENTS: 'unjverse_v2_events',
-  SAVED: 'unjverse_v2_saved',
-  TICKETS: 'unjverse_v2_tickets',
-  TRANSACTIONS: 'unjverse_v2_transactions',
-  PRESS_RELEASES: 'unjverse_v2_press_releases',
-  NOTIFICATIONS: 'unjverse_v2_notifications',
+  USERS: 'unjverse_v3_users',
+  CURRENT_USER: 'unjverse_v3_current_user',
+  EVENTS: 'unjverse_v3_events',
+  SAVED: 'unjverse_v3_saved',
+  TICKETS: 'unjverse_v3_tickets',
+  TRANSACTIONS: 'unjverse_v3_transactions',
+  PRESS_RELEASES: 'unjverse_v3_press_releases',
+  NOTIFICATIONS: 'unjverse_v3_notifications',
 };
-
-const LEGACY_IMAGE_MAP: Record<string, string> = {
-  '/src/assets/images/poster_art_music_1797352394076.jpg':
-    '/src/assets/images/doc_art_music_unj_1797360534013.jpg',
-  '/src/assets/images/poster_seminar_pendidikan_1797352395162.jpg':
-    '/src/assets/images/doc_seminar_pendidikan_unj_1797360534372.jpg',
-  '/src/assets/images/poster_talkshow_interest_1797352395495.jpg':
-    '/src/assets/images/doc_talkshow_interest_unj_1797360535327.jpg',
-  '/src/assets/images/poster_public_speaking_1797352396140.jpg':
-    '/src/assets/images/doc_public_speaking_unj_1797360534998.jpg',
-  '/src/assets/images/poster_workshop_kewirausahaan_1797352394621.jpg':
-    '/src/assets/images/doc_kewirausahaan_bazar_unj_1797360536477.jpg',
-  '/src/assets/images/hero_campus_unj_1797352393297.jpg':
-    '/src/assets/images/doc_debat_prestasi_unj_1797360536383.jpg',
-};
-
-function normalizeMediaUrl(url: string): string {
-  return LEGACY_IMAGE_MAP[url] ?? url;
-}
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -150,10 +131,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     readStorage(STORAGE_KEYS.CURRENT_USER, null)
   );
   const [events, setEvents] = useState<CampusEvent[]>(() =>
-    readStorage(STORAGE_KEYS.EVENTS, INITIAL_EVENTS).map((ev) => ({
-      ...ev,
-      posterUrl: normalizeMediaUrl(ev.posterUrl),
-    }))
+    readStorage(STORAGE_KEYS.EVENTS, INITIAL_EVENTS)
   );
   const [savedEvents, setSavedEvents] = useState<SavedEvent[]>(() =>
     readStorage(STORAGE_KEYS.SAVED, INITIAL_SAVED_EVENTS)
@@ -165,10 +143,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     readStorage(STORAGE_KEYS.TRANSACTIONS, INITIAL_TRANSACTIONS)
   );
   const [pressReleases, setPressReleases] = useState<PressRelease[]>(() =>
-    readStorage(STORAGE_KEYS.PRESS_RELEASES, INITIAL_PRESS_RELEASES).map((pr) => ({
-      ...pr,
-      imageUrl: normalizeMediaUrl(pr.imageUrl),
-    }))
+    readStorage(STORAGE_KEYS.PRESS_RELEASES, INITIAL_PRESS_RELEASES)
   );
   const [notifications, setNotifications] = useState<AppNotification[]>(() =>
     readStorage(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS)

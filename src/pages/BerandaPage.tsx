@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ const CATEGORIES: { label: 'Semua' | EventCategory; icon?: React.ReactNode }[] =
   { label: 'Seminar', icon: <GraduationCap className="w-3.5 h-3.5" /> },
   { label: 'Workshop', icon: <Briefcase className="w-3.5 h-3.5" /> },
   { label: 'Konser', icon: <Music className="w-3.5 h-3.5" /> },
+  { label: 'Festival', icon: <Sparkles className="w-3.5 h-3.5" /> },
   { label: 'Lomba', icon: <Trophy className="w-3.5 h-3.5" /> },
 ];
 
@@ -47,7 +49,7 @@ export const BerandaPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | EventCategory>('Semua');
-  const [stripStartDay, setStripStartDay] = useState(11);
+  const [stripStartDay, setStripStartDay] = useState(16);
 
   const publishedEvents = useMemo(
     () => events.filter((e) => e.status === 'Published'),
@@ -331,7 +333,7 @@ export const BerandaPage: React.FC = () => {
                         src={ev.posterUrl}
                         alt={ev.title}
                         referrerPolicy="no-referrer"
-                        className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl object-cover shrink-0"
+                        className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl object-cover object-top shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <span className="inline-block bg-[#F7DC3D]/45 text-[#0B2E22] px-2 py-0.5 rounded-md text-[10px] font-bold tabular-nums">
@@ -417,7 +419,7 @@ export const BerandaPage: React.FC = () => {
                         src={ev.posterUrl}
                         alt={ev.title}
                         referrerPolicy="no-referrer"
-                        className="w-22 h-26 sm:w-32 sm:h-28 rounded-xl object-cover shrink-0"
+                        className="w-22 h-28 sm:w-32 sm:h-32 rounded-xl object-cover object-top shrink-0"
                       />
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div>

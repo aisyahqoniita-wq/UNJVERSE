@@ -43,20 +43,20 @@ const EVENT_CATEGORIES: EventCategory[] = [
 
 const PRESET_POSTERS = [
   {
-    label: 'Kompetisi & Kampus',
-    url: '/src/assets/images/doc_debat_prestasi_unj_1797360536383.jpg',
+    label: 'Pesta Rawamangun',
+    url: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_02.03.29_b09c7573.jpeg',
   },
   {
-    label: 'Festival Musik',
-    url: '/src/assets/images/doc_art_music_unj_1797360534013.jpg',
+    label: 'Closing EraFest',
+    url: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_02.11.57_a4a623d4.jpeg',
   },
   {
-    label: 'Seminar',
-    url: '/src/assets/images/doc_seminar_pendidikan_unj_1797360534372.jpg',
+    label: 'Semnas Digital',
+    url: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_02.08.14_fec1e132.jpeg',
   },
   {
-    label: 'Workshop & Bazar',
-    url: '/src/assets/images/doc_kewirausahaan_bazar_unj_1797360536477.jpg',
+    label: 'Bincang PR',
+    url: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_02.10.29_66a104fa.jpeg',
   },
 ];
 

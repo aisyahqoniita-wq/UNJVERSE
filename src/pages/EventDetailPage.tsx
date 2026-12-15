@@ -99,14 +99,20 @@ export const EventDetailPage: React.FC = () => {
         )}
 
         <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10">
-          <div className="relative">
+          <div className="relative h-80 sm:h-[420px] bg-[#0B2E22] overflow-hidden flex items-center justify-center">
+            <img
+              src={event.posterUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-110"
+            />
             <img
               src={event.posterUrl}
               alt={event.title}
               referrerPolicy="no-referrer"
-              className="w-full h-56 sm:h-80 object-cover"
+              className="relative z-10 max-h-full w-full object-contain"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E22]/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0B2E22]/90 via-[#0B2E22]/25 to-transparent pointer-events-none" />
 
             {/* Bookmark icon visible & interactive strictly for Pengunjung (Visitor) */}
             {isVisitor && (
@@ -114,7 +120,7 @@ export const EventDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleSaveAction}
                 aria-label="Simpan Event"
-                className={`absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer ${
+                className={`absolute top-4 right-4 z-20 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer ${
                   saved
                     ? 'bg-[#F7DC3D] text-[#0B2E22]'
                     : 'bg-white/90 text-[#0B2E22] hover:bg-white'
@@ -124,7 +130,7 @@ export const EventDetailPage: React.FC = () => {
               </button>
             )}
 
-            <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 text-white">
+            <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 z-20 text-white">
               <span className="inline-block px-3 py-1 rounded-full bg-[#F7DC3D] text-[#0B2E22] text-[11px] font-bold mb-1.5">
                 {event.category}
               </span>

@@ -225,7 +225,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                             src={ev.posterUrl}
                             alt={ev.title}
                             referrerPolicy="no-referrer"
-                            className="w-14 h-14 rounded-xl object-cover shrink-0"
+                            className="w-14 h-14 rounded-xl object-cover object-top shrink-0"
                           />
                           <div className="min-w-0 flex-1">
                             <p className="font-display font-bold text-sm text-[#0B2E22] truncate">

@@ -410,7 +410,7 @@ export const SearchPage: React.FC = () => {
                     src={ev.posterUrl}
                     alt={ev.title}
                     referrerPolicy="no-referrer"
-                    className="w-15 h-15 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0"
+                    className="w-15 h-15 sm:w-16 sm:h-16 rounded-xl object-cover object-top shrink-0"
                   />
 
                   <div className="flex-1 min-w-0">

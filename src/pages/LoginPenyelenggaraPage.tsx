@@ -52,7 +52,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
       setIdentifier('bem@unj.ac.id');
       setPassword('unjverse2026');
     } else {
-      setIdentifier('partner@sevor.id');
+      setIdentifier('sevorateam@gmail.com');
       setPassword('external2026');
     }
   };
@@ -157,7 +157,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
                   <span className="font-mono">unjverse2026</span>
                 </p>
                 <p>
-                  Eksternal: <span className="font-mono">partner@sevor.id</span> /{' '}
+                  Eksternal: <span className="font-mono">sevorateam@gmail.com</span> /{' '}
                   <span className="font-mono">external2026</span>
                 </p>
               </div>
