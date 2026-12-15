@@ -57,6 +57,14 @@ interface UnjverseContextValue {
     password: string;
     category: PenyelenggaraCategory;
   }) => { success: boolean; user?: User; error?: string };
+  registerOrLoginPenyelenggaraWithOtp: (payload: {
+    name: string;
+    email: string;
+    password: string;
+    category: PenyelenggaraCategory;
+    nim?: string;
+    phone?: string;
+  }) => User;
   registerOrganizerForUpload: (payload: {
     category: PenyelenggaraCategory;
     name: string;
@@ -101,14 +109,14 @@ interface UnjverseContextValue {
 const UnjverseContext = createContext<UnjverseContextValue | undefined>(undefined);
 
 const STORAGE_KEYS = {
-  USERS: 'unjverse_v4_users',
-  CURRENT_USER: 'unjverse_v4_current_user',
-  EVENTS: 'unjverse_v4_events',
-  SAVED: 'unjverse_v4_saved',
-  TICKETS: 'unjverse_v4_tickets',
-  TRANSACTIONS: 'unjverse_v4_transactions',
-  PRESS_RELEASES: 'unjverse_v4_press_releases',
-  NOTIFICATIONS: 'unjverse_v4_notifications',
+  USERS: 'unjverse_v5_users',
+  CURRENT_USER: 'unjverse_v5_current_user',
+  EVENTS: 'unjverse_v5_events',
+  SAVED: 'unjverse_v5_saved',
+  TICKETS: 'unjverse_v5_tickets',
+  TRANSACTIONS: 'unjverse_v5_transactions',
+  PRESS_RELEASES: 'unjverse_v5_press_releases',
+  NOTIFICATIONS: 'unjverse_v5_notifications',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -292,6 +300,56 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
 
     setCurrentUser(matched);
     return { success: true, user: matched };
+  };
+
+  const registerOrLoginPenyelenggaraWithOtp = (payload: {
+    name: string;
+    email: string;
+    password: string;
+    category: PenyelenggaraCategory;
+    nim?: string;
+    phone?: string;
+  }): User => {
+    const emailNorm = payload.email.trim().toLowerCase();
+    const existing = users.find(
+      (u) =>
+        u.role === 'penyelenggara' &&
+        u.email.toLowerCase() === emailNorm
+    );
+
+    if (existing) {
+      const updated: User = {
+        ...existing,
+        name: payload.name.trim() || existing.name,
+        email: payload.email.trim(),
+        password: payload.password,
+        category: payload.category,
+        nim: payload.nim?.trim() || existing.nim,
+        phone: payload.phone?.trim() || existing.phone,
+        isVerified: true,
+      };
+      setUsers((prev) => prev.map((u) => (u.id === existing.id ? updated : u)));
+      setCurrentUser(updated);
+      return updated;
+    }
+
+    const fallbackName =
+      payload.name.trim() || payload.email.split('@')[0] || 'Penyelenggara UNJVERSE';
+    const created: User = {
+      id: `org-${Date.now()}`,
+      name: fallbackName,
+      email: payload.email.trim(),
+      username: emailNorm.split('@')[0],
+      nim: payload.nim?.trim() || undefined,
+      phone: payload.phone?.trim() || '-',
+      role: 'penyelenggara',
+      category: payload.category,
+      isVerified: true,
+      password: payload.password,
+    };
+    setUsers((prev) => [...prev, created]);
+    setCurrentUser(created);
+    return created;
   };
 
   const registerOrganizerForUpload = (payload: {
@@ -752,6 +810,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         loginAsTamu,
         loginWithGoogleDemo,
         loginAsPenyelenggara,
+        registerOrLoginPenyelenggaraWithOtp,
         registerOrganizerForUpload,
         logout,
         updateCurrentUser,

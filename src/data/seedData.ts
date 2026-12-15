@@ -71,7 +71,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     location: 'Novotel Jakarta Cikini (Rinjani Ballroom)',
     organizerId: 'org-external-sevor',
     organizerName: 'PPTD, KOMDIGI & BAKTI Komdigi',
-    organizerContact: '0811-1002-2007 (Yunita) / sevorateam@gmail.com',
+    organizerContact: '0811-1002-2007 (Yunita)',
     organizerType: 'Eksternal',
     hasTicket: true,
     ticketTiers: [
@@ -103,7 +103,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     location: 'Auditorium Yustinus Lt. 15, Unika Atma Jaya',
     organizerId: 'org-external-sevor',
     organizerName: 'Perhumas Muda Jakarta Raya & PRDC UNJ',
-    organizerContact: '@perhumasmudajktraya / sevorateam@gmail.com',
+    organizerContact: '0812-8490-2026 (Panitia BPR)',
     organizerType: 'Eksternal',
     hasTicket: true,
     ticketTiers: [
@@ -135,7 +135,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     location: 'Naraya Ballroom Hotel Jakarta',
     organizerId: 'org-bem-unj',
     organizerName: 'ERA FM UNJ',
-    organizerContact: 'erafmunj.com / sevorateam@gmail.com',
+    organizerContact: '0813-8840-2026 (ERA FM UNJ)',
     organizerType: 'Internal',
     hasTicket: true,
     ticketTiers: [
@@ -175,7 +175,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     location: 'Lapangan Hijau Kampus A UNJ',
     organizerId: 'org-bem-unj',
     organizerName: 'BEM UNJ',
-    organizerContact: '0877-2110-2006 (Ghefira) / sevorateam@gmail.com',
+    organizerContact: '0877-2110-2006 (Ghefira)',
     organizerType: 'Internal',
     hasTicket: true,
     ticketTiers: [
@@ -223,7 +223,7 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     location: 'Gedung Youth Center Dispora Jawa Barat',
     organizerId: 'org-external-sevor',
     organizerName: 'Elevate Synergy',
-    organizerContact: '0831-9553-1199 (Kurnia) / sevorateam@gmail.com',
+    organizerContact: '0831-9553-1199 (Kurnia) / 0858-6030-5188 (Adik) / 0895-3604-61174 (Ainun)',
     organizerType: 'Eksternal',
     hasTicket: true,
     ticketTiers: [

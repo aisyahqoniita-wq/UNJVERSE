@@ -105,7 +105,8 @@ export const UploadEventPage: React.FC = () => {
     editingEvent?.organizerName || currentUser?.name || ''
   );
   const [organizerContact, setOrganizerContact] = useState(
-    editingEvent?.organizerContact || currentUser?.email || ''
+    editingEvent?.organizerContact ||
+      (currentUser?.phone && currentUser.phone !== '-' ? currentUser.phone : '')
   );
   const [posterUrl, setPosterUrl] = useState(
     editingEvent?.posterUrl || PRESET_POSTERS[0].url
@@ -191,7 +192,7 @@ export const UploadEventPage: React.FC = () => {
     if (!endTime.trim()) missing.push('Waktu Selesai');
     if (!location.trim()) missing.push('Lokasi');
     if (!organizerName.trim()) missing.push('Nama Penyelenggara');
-    if (!organizerContact.trim()) missing.push('Kontak Penyelenggara');
+    if (!organizerContact.trim()) missing.push('No. Telepon Penyelenggara');
     if (!posterUrl.trim()) missing.push('Poster Event');
     if (!requirements.trim()) missing.push('Persyaratan Peserta');
     const parsedQuota = parseInt(quota, 10);
@@ -475,11 +476,11 @@ export const UploadEventPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-[#0B2E22] mb-1">
-                    Kontak Penyelenggara *
+                    No. Telepon Penyelenggara *
                   </label>
                   <input
-                    type="text"
-                    placeholder="Email / No HP"
+                    type="tel"
+                    placeholder="Contoh: 0812-3456-7890 (Nama CP)"
                     value={organizerContact}
                     onChange={(e) => setOrganizerContact(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
