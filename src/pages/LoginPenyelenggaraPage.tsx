@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { UnjverseLogo } from '../components/UnjverseLogo';
+import { UnjOrbitEmblem } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
 import { PenyelenggaraCategory } from '../types/unjverse';
 
@@ -63,35 +63,37 @@ export const LoginPenyelenggaraPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B2E22] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md bg-[#F7F8F4] rounded-[2rem] overflow-hidden shadow-2xl border border-white/20">
-        {/* Top Green Wave Header matching PDF Page 2 */}
-        <div className="relative bg-gradient-to-br from-[#085E45] to-[#0B2E22] pt-5 pb-12 px-6 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#234a1b] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md bg-[#FAFBF7] rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/25">
+        {/* Top Green Wave Header matching PDF Page 2 Screen 3 */}
+        <div className="relative bg-gradient-to-br from-[#085E45] via-[#0B3C2B] to-[#085E45] pt-5 pb-14 px-6 text-white">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-[#F7DC3D] transition-colors cursor-pointer"
+            className="relative z-10 inline-flex items-center gap-1.5 text-sm font-medium text-white/95 hover:text-[#F7DC3D] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Kembali
           </button>
 
-          <div className="flex justify-center mt-2">
-            <UnjverseLogo variant="light" size="md" />
-          </div>
-
           <svg
-            viewBox="0 0 400 70"
-            className="absolute bottom-0 left-0 w-full h-9"
+            viewBox="0 0 400 85"
+            className="absolute bottom-0 left-0 w-full h-12"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path fill="#F7DC3D" d="M0,35 Q120,5 250,42 T400,20 L400,70 L0,70 Z" />
-            <path fill="#F7F8F4" d="M0,50 Q140,20 260,50 T400,38 L400,70 L0,70 Z" />
+            <path fill="#0D7053" opacity="0.7" d="M0,22 Q115,64 235,20 T400,38 L400,85 L0,85 Z" />
+            <path fill="#F7DC3D" d="M0,45 Q110,8 230,48 T400,22 L400,85 L0,85 Z" />
+            <path fill="#FAFBF7" d="M0,60 Q130,22 250,56 T400,40 L400,85 L0,85 Z" />
           </svg>
         </div>
 
-        <div className="px-6 pb-8 pt-2">
+        {/* Overlapping UNJ Orbit Emblem Crest matching PDF Page 2 */}
+        <div className="relative z-10 -mt-12 flex justify-center">
+          <UnjOrbitEmblem className="w-28 h-20 drop-shadow-md" />
+        </div>
+
+        <div className="px-6 pb-8 pt-1">
           <div className="text-center mb-5">
             <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
               Masuk Sebagai Penyelenggara
@@ -113,7 +115,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
                 }}
                 className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   category === cat
-                    ? 'bg-[#F7DC3D] text-[#0B2E22] shadow-xs'
+                    ? 'bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] shadow-xs'
                     : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
                 }`}
               >
@@ -210,7 +212,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm shadow-sm transition-colors cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm shadow-sm transition-all cursor-pointer"
             >
               Masuk Sekarang
             </button>

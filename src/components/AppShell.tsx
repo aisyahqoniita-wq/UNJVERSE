@@ -22,7 +22,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
       (n.userId === 'all' || (currentUser && n.userId === currentUser.id))
   ).length;
 
-  const isActive = (path: string) => location.pathname.startsWith(path);
+  const isActive = (path: string) =>
+    path === '/'
+      ? location.pathname === '/'
+      : location.pathname.startsWith(path);
 
   // Flowchart Jalur C: accessing Profil ("Halaman Pengguna") checks "Sudah Login?"
   const handleProfileClick = (e: React.MouseEvent) => {
@@ -37,20 +40,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
 
   return (
     <div className="min-h-screen bg-[#F7F8F4] text-[#0B2E22] flex flex-col pb-20 md:pb-8">
-      {/* Top Green Header matching PDF Design Page 3 & 7 */}
-      <header className="sticky top-0 z-30 bg-[#085E45] text-white shadow-sm">
+      {/* Top Gradient Green Header matching PDF Design Page 3 & 7 */}
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0B2E22] via-[#085E45] to-[#0D6A4E] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
-            <Link to="/home" className="focus-visible:outline-2 focus-visible:outline-[#F7DC3D] rounded-lg">
+            <Link
+              to="/"
+              className="focus-visible:outline-2 focus-visible:outline-[#F7DC3D] rounded-lg"
+            >
               <UnjverseLogo variant="light" showTagline size="sm" />
             </Link>
 
             {/* Desktop navigation */}
             <nav className="hidden md:flex items-center gap-1 ml-2">
               <Link
-                to="/home"
+                to="/"
                 className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  location.pathname === '/home'
+                  isActive('/')
                     ? 'bg-white/15 text-[#F7DC3D]'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
@@ -119,8 +125,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, onOpenCalendar }) 
             </button>
 
             <Link
-              to="/home"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] text-xs font-bold transition-colors whitespace-nowrap"
+              to="/"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F7DC3D] to-[#EFC927] hover:brightness-95 text-[#0B2E22] text-xs font-bold transition-all whitespace-nowrap shadow-xs"
             >
               <Compass className="w-3.5 h-3.5" />
               Menu Utama

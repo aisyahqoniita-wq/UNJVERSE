@@ -9,7 +9,6 @@ import { BerandaPage } from './pages/BerandaPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { HomeGatewayPage } from './pages/HomeGatewayPage';
-import { LandingPage } from './pages/LandingPage';
 import { LoginPenyelenggaraPage } from './pages/LoginPenyelenggaraPage';
 import { LoginTamuPage } from './pages/LoginTamuPage';
 import { PressReleasePage } from './pages/PressReleasePage';
@@ -21,8 +20,8 @@ export default function App() {
     <UnjverseProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/home" element={<HomeGatewayPage />} />
+          <Route path="/" element={<HomeGatewayPage />} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/login/tamu" element={<LoginTamuPage />} />
           <Route path="/login/penyelenggara" element={<LoginPenyelenggaraPage />} />
           <Route path="/beranda" element={<BerandaPage />} />

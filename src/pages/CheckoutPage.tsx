@@ -164,7 +164,7 @@ export const CheckoutPage: React.FC = () => {
                 key={item.key}
                 className={`py-2 px-2 rounded-xl transition-colors ${
                   active
-                    ? 'bg-[#085E45] text-[#F7DC3D]'
+                    ? 'bg-gradient-to-r from-[#085E45] to-[#0B3C2B] text-[#F7DC3D]'
                     : 'bg-white text-slate-400 border border-slate-200'
                 }`}
               >
@@ -250,7 +250,6 @@ export const CheckoutPage: React.FC = () => {
               })}
             </div>
 
-            {/* Quantity selector */}
             <div className="flex items-center justify-between bg-[#F7F8F4] p-4 rounded-2xl">
               <div>
                 <p className="font-display font-bold text-sm text-[#0B2E22]">
@@ -296,7 +295,7 @@ export const CheckoutPage: React.FC = () => {
                 type="button"
                 onClick={handleContinueToCheckout}
                 disabled={remainingQuota === 0}
-                className="px-6 py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] disabled:opacity-50 text-white font-display font-bold text-sm transition-colors cursor-pointer"
+                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 disabled:opacity-50 text-white font-display font-bold text-sm transition-all cursor-pointer"
               >
                 Lanjut ke Checkout
               </button>
@@ -393,7 +392,7 @@ export const CheckoutPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm transition-colors cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm transition-all cursor-pointer"
             >
               Lanjut ke Pembayaran ({formatRupiah(totalAmount)})
             </button>
@@ -447,7 +446,7 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handlePaymentDecision(true)}
-                className="w-full py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm transition-colors cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm transition-all cursor-pointer"
               >
                 Bayar Sekarang (Pembayaran Berhasil)
               </button>
@@ -464,75 +463,94 @@ export const CheckoutPage: React.FC = () => {
           </div>
         )}
 
-        {/* STEP 6: Pembelian Berhasil + Unique QR Code */}
+        {/* STEP 6: Pembelian Berhasil + Unique QR Code + PDF Page 5 bottom green-yellow wave */}
         {step === 'success' && issuedTicket && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#085E45]/15 text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-[#085E45]/10 text-[#085E45] flex items-center justify-center mx-auto">
-              <Check className="w-9 h-9 stroke-[2.5]" />
-            </div>
+          <div className="relative bg-white rounded-3xl overflow-hidden shadow-md border border-[#085E45]/15 text-center">
+            <div className="p-6 sm:p-8 space-y-6 relative z-10">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#085E45] to-[#1A6B42] text-[#F7DC3D] flex items-center justify-center mx-auto shadow-md">
+                <Check className="w-9 h-9 stroke-[2.5]" />
+              </div>
 
-            <div>
-              <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
-                Pembelian Berhasil!
-              </h1>
-              <p className="text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
-                Tiket kamu telah berhasil disimpan. Cek tiketmu di menu Tiket Saya
-                pada halaman Profil.
-              </p>
-            </div>
-
-            <div className="bg-[#F7F8F4] rounded-2xl p-5 border border-[#085E45]/15 max-w-sm mx-auto space-y-4">
               <div>
-                <p className="font-display font-bold text-base text-[#0B2E22]">
-                  {issuedTicket.eventTitle}
-                </p>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {formatFullIndonesianDate(issuedTicket.eventDate)} ·{' '}
-                  {issuedTicket.eventTime}
-                </p>
-                <p className="text-xs font-semibold text-[#085E45] mt-0.5">
-                  {issuedTicket.eventLocation}
+                <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
+                  Pembelian Berhasil!
+                </h1>
+                <p className="text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
+                  Tiket kamu sudah berhasil disimpan. Cek tiketmu di menu Tiket Saya.
                 </p>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl inline-flex flex-col items-center shadow-xs border border-slate-100">
-                <QRCodeSVG
-                  value={issuedTicket.qrCodeValue}
-                  size={156}
-                  bgColor="#FFFFFF"
-                  fgColor="#0B2E22"
-                  level="M"
-                />
-                <p className="font-mono text-xs font-bold text-[#085E45] mt-2.5">
-                  {issuedTicket.id}
-                </p>
+              <div className="bg-[#F7F8F4] rounded-2xl p-5 border border-[#085E45]/15 max-w-sm mx-auto space-y-4">
+                <div>
+                  <p className="font-display font-bold text-base text-[#0B2E22]">
+                    {issuedTicket.eventTitle}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {formatFullIndonesianDate(issuedTicket.eventDate)} ·{' '}
+                    {issuedTicket.eventTime}
+                  </p>
+                  <p className="text-xs font-semibold text-[#085E45] mt-0.5">
+                    {issuedTicket.eventLocation}
+                  </p>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl inline-flex flex-col items-center shadow-xs border border-slate-100">
+                  <QRCodeSVG
+                    value={issuedTicket.qrCodeValue}
+                    size={156}
+                    bgColor="#FFFFFF"
+                    fgColor="#0B2E22"
+                    level="M"
+                  />
+                  <p className="font-mono text-xs font-bold text-[#085E45] mt-2.5">
+                    {issuedTicket.id}
+                  </p>
+                </div>
+
+                <div className="text-xs text-slate-600 flex justify-between pt-2 border-t border-slate-200">
+                  <span>
+                    {issuedTicket.tierName} × {issuedTicket.quantity}
+                  </span>
+                  <span className="font-bold text-[#0B2E22] tabular-nums">
+                    {formatRupiah(issuedTicket.totalPrice)}
+                  </span>
+                </div>
               </div>
 
-              <div className="text-xs text-slate-600 flex justify-between pt-2 border-t border-slate-200">
-                <span>
-                  {issuedTicket.tierName} × {issuedTicket.quantity}
-                </span>
-                <span className="font-bold text-[#0B2E22] tabular-nums">
-                  {formatRupiah(issuedTicket.totalPrice)}
-                </span>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto">
+                <Link
+                  to="/profil?tab=tickets"
+                  className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all"
+                >
+                  <TicketIcon className="w-4 h-4 text-[#F7DC3D]" />
+                  Lihat Tiket
+                </Link>
+                <Link
+                  to="/"
+                  className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] hover:brightness-95 text-[#0B2E22] font-display font-bold text-sm transition-all"
+                >
+                  Kembali ke Home
+                </Link>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto">
-              <Link
-                to="/profil?tab=tickets"
-                className="flex-1 py-3.5 px-5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <TicketIcon className="w-4 h-4 text-[#F7DC3D]" />
-                Lihat Tiket
-              </Link>
-              <Link
-                to="/home"
-                className="flex-1 py-3.5 px-5 rounded-xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] font-display font-bold text-sm transition-colors"
-              >
-                Kembali ke Home
-              </Link>
-            </div>
+            {/* Decorative bottom gradient wave matching PDF Page 5 Screen 6 */}
+            <svg
+              viewBox="0 0 600 90"
+              className="w-full h-14 block"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                fill="#F7DC3D"
+                opacity="0.65"
+                d="M0,45 Q160,10 340,52 T600,25 L600,90 L0,90 Z"
+              />
+              <path
+                fill="#085E45"
+                d="M0,62 Q180,22 380,62 T600,40 L600,90 L0,90 Z"
+              />
+            </svg>
           </div>
         )}
       </div>

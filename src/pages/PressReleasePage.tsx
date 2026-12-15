@@ -5,12 +5,12 @@ import {
   FileText,
   ImagePlus,
   MapPin,
-  Newspaper,
+  Megaphone,
   Search,
   Send,
   User,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { useUnjverse } from '../context/UnjverseContext';
 import { PressRelease, PressReleaseCategory } from '../types/unjverse';
@@ -24,9 +24,17 @@ const PR_CATEGORIES: ('Semua' | PressReleaseCategory)[] = [
 ];
 
 export const PressReleasePage: React.FC = () => {
-  const { currentUser, pressReleases, events, saveOrPublishPressRelease } =
-    useUnjverse();
+  const {
+    currentUser,
+    pressReleases,
+    events,
+    saveOrPublishPressRelease,
+    saveEventExplicit,
+    setPendingAction,
+    showToast,
+  } = useUnjverse();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const editPrId = searchParams.get('edit');
 
   const isOrganizer = currentUser?.role === 'penyelenggara';
@@ -43,7 +51,6 @@ export const PressReleasePage: React.FC = () => {
     [editPrId, pressReleases]
   );
 
-  // Composer fields matching PDF Page 7 (Pembuat Event)
   const [prTitle, setPrTitle] = useState(editingPr?.title || '');
   const [prCategory, setPrCategory] = useState<PressReleaseCategory>(
     editingPr?.category || 'Event'
@@ -119,13 +126,33 @@ export const PressReleasePage: React.FC = () => {
     setMode('list');
   };
 
+  const handleAddToCalendar = (article: PressRelease) => {
+    if (article.relatedEventId) {
+      if (!currentUser) {
+        setPendingAction({ type: 'save', eventId: article.relatedEventId });
+        navigate('/login/tamu');
+        return;
+      }
+      saveEventExplicit(article.relatedEventId);
+    } else {
+      showToast(`Jadwal "${article.title}" (${formatFullIndonesianDate(article.date)}) ditandai.`);
+    }
+  };
+
   return (
     <AppShell>
-      {/* Top Press Release Banner matching PDF Page 7 */}
-      <section className="bg-[#085E45] text-white rounded-3xl p-5 sm:p-7 shadow-md mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#F7DC3D] text-[#0B2E22] flex items-center justify-center shrink-0">
-            <Newspaper className="w-6 h-6" />
+      {/* Top Curved Gradient Banner matching PDF Page 7 */}
+      <section className="bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#1A6B42] text-white rounded-3xl p-5 sm:p-7 shadow-md mb-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          className="absolute right-0 top-0 w-48 h-48 opacity-25 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at top right, #F7DC3D 0%, transparent 70%)',
+          }}
+        />
+        <div className="relative z-10 flex items-start gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] flex items-center justify-center shrink-0 shadow-sm">
+            <Megaphone className="w-6 h-6" />
           </div>
           <div>
             <h1 className="font-display font-extrabold text-xl sm:text-2xl">
@@ -134,20 +161,20 @@ export const PressReleasePage: React.FC = () => {
             <p className="text-sm text-white/85 mt-0.5">
               {mode === 'compose'
                 ? 'Publikasikan cerita kegiatanmu di UNJ.'
-                : 'Informasi terbaru seputar event dan prestasi di UNJ.'}
+                : 'Informasi terbaru seputar event di UNJ!'}
             </p>
           </div>
         </div>
 
         {isOrganizer && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="relative z-10 flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setSelectedArticle(null);
                 setMode(mode === 'compose' ? 'list' : 'compose');
               }}
-              className="px-4 py-2.5 rounded-xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] hover:brightness-95 text-[#0B2E22] font-display font-bold text-xs sm:text-sm transition-all cursor-pointer"
             >
               {mode === 'compose'
                 ? 'Lihat Daftar Press Release'
@@ -203,8 +230,33 @@ export const PressReleasePage: React.FC = () => {
               </span>
             </div>
 
-            <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
-              {selectedArticle.content}
+            <div className="space-y-2">
+              <h3 className="font-display font-bold text-base text-[#0B2E22]">
+                Deskripsi Event
+              </h3>
+              <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
+                {selectedArticle.content}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => handleAddToCalendar(selectedArticle)}
+                className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4 text-[#F7DC3D]" />
+                Tambahkan ke Kalender
+              </button>
+              {selectedArticle.relatedEventId && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/event/${selectedArticle.relatedEventId}`)}
+                  className="py-3.5 px-5 rounded-xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] font-display font-bold text-sm cursor-pointer"
+                >
+                  Lihat Detail Event
+                </button>
+              )}
             </div>
           </div>
         </article>
@@ -219,7 +271,7 @@ export const PressReleasePage: React.FC = () => {
             />
             <div className="p-3 bg-[#F7F8F4] flex items-center justify-between">
               <span className="text-xs text-slate-600">
-                Preview foto dokumentasi kegiatan
+                Gunakan template atau unggah foto kegiatan
               </span>
               <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#085E45] text-white text-xs font-bold cursor-pointer">
                 <ImagePlus className="w-4 h-4 text-[#F7DC3D]" />
@@ -296,7 +348,7 @@ export const PressReleasePage: React.FC = () => {
               </label>
               <textarea
                 rows={5}
-                placeholder="Tuliskan deskripsi lengkap dan dokumentasi kegiatan..."
+                placeholder="Tuliskan deskripsi singkat mengenai kegiatan..."
                 value={prContent}
                 onChange={(e) => setPrContent(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#085E45]"
@@ -341,7 +393,7 @@ export const PressReleasePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleSavePressRelease('Published')}
-                className="py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="py-3.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4 text-[#F7DC3D]" />
                 Terbitkan Press Release
@@ -403,13 +455,14 @@ export const PressReleasePage: React.FC = () => {
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#085E45]">
-                        <span>{pr.category}</span>
-                        <span>·</span>
+                        <span className="bg-[#085E45]/10 px-2 py-0.5 rounded-md">
+                          {pr.category}
+                        </span>
                         <span className="text-slate-500 font-medium">
                           {formatFullIndonesianDate(pr.date)}
                         </span>
                       </div>
-                      <h2 className="font-display font-bold text-sm sm:text-base text-[#0B2E22] group-hover:text-[#085E45] line-clamp-2 mt-1">
+                      <h2 className="font-display font-bold text-sm sm:text-base text-[#0B2E22] group-hover:text-[#085E45] line-clamp-2 mt-1.5">
                         {pr.title}
                       </h2>
                       <p className="text-xs text-slate-600 line-clamp-2 mt-1">

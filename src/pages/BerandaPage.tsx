@@ -1,12 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Briefcase,
   Calendar,
   ChevronLeft,
   ChevronRight,
+  GraduationCap,
   MapPin,
+  Music,
   Plus,
   Search,
   SlidersHorizontal,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -21,12 +25,12 @@ import {
   formatShortDateBadge,
 } from '../utils/formatters';
 
-const CATEGORIES: ('Semua' | EventCategory)[] = [
-  'Semua',
-  'Seminar',
-  'Konser',
-  'Lomba',
-  'Workshop',
+const CATEGORIES: { label: 'Semua' | EventCategory; icon?: React.ReactNode }[] = [
+  { label: 'Semua' },
+  { label: 'Seminar', icon: <GraduationCap className="w-3.5 h-3.5" /> },
+  { label: 'Konser', icon: <Music className="w-3.5 h-3.5" /> },
+  { label: 'Lomba', icon: <Trophy className="w-3.5 h-3.5" /> },
+  { label: 'Workshop', icon: <Briefcase className="w-3.5 h-3.5" /> },
 ];
 
 export const BerandaPage: React.FC = () => {
@@ -38,8 +42,7 @@ export const BerandaPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  // Mini Calendar Strip state (Desember 2026)
-  const [stripStartDay, setStripStartDay] = useState(14); // shows 14..20 by default
+  const [stripStartDay, setStripStartDay] = useState(11); // 11..17 matching PDF Page 3
 
   const isOrganizer = currentUser?.role === 'penyelenggara';
 
@@ -48,13 +51,11 @@ export const BerandaPage: React.FC = () => {
     [events]
   );
 
-  // Events owned by logged-in organizer
   const myOrganizerEvents = useMemo(() => {
     if (!isOrganizer || !currentUser) return [];
     return events.filter((e) => e.organizerId === currentUser.id);
   }, [events, isOrganizer, currentUser]);
 
-  // Filter logic for search, category, and selected date
   const filteredEvents = useMemo(() => {
     return publishedEvents.filter((ev) => {
       const matchCat =
@@ -101,8 +102,24 @@ export const BerandaPage: React.FC = () => {
 
   return (
     <AppShell onOpenCalendar={() => setCalendarOpen(true)}>
-      {/* Greeting Banner matching PDF Design Page 3 */}
-      <section className="bg-[#085E45] text-white rounded-3xl p-5 sm:p-7 shadow-md mb-5 relative overflow-hidden">
+      {/* Curved Cosmic Gradient Greeting Banner matching PDF Design Page 3 */}
+      <section className="bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#1A6B42] text-white rounded-3xl p-5 sm:p-7 shadow-md mb-5 relative overflow-hidden">
+        <div
+          className="absolute -right-8 -top-10 w-56 h-56 rounded-full opacity-30 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(247,220,61,0.55) 0%, rgba(8,94,69,0) 70%)',
+          }}
+        />
+        <svg
+          viewBox="0 0 120 80"
+          className="absolute right-4 top-2 w-24 h-16 opacity-35 pointer-events-none"
+          aria-hidden="true"
+        >
+          <path d="M 92,16 L 95,24 L 103,27 L 95,30 L 92,38 L 89,30 L 81,27 L 89,24 Z" fill="#F7DC3D" />
+          <path d="M 54,48 L 56,53 L 61,55 L 56,57 L 54,62 L 52,57 L 47,55 L 52,53 Z" fill="#F7DC3D" />
+        </svg>
+
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -110,16 +127,16 @@ export const BerandaPage: React.FC = () => {
                 Halo, {currentUser ? currentUser.name : 'Pengunjung'}!
               </h1>
               <span
-                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                className={`text-[11px] font-bold px-3 py-0.5 rounded-full ${
                   isOrganizer
-                    ? 'bg-[#F7DC3D] text-[#0B2E22]'
-                    : 'bg-white/20 text-white'
+                    ? 'bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22]'
+                    : 'bg-white/20 text-white border border-white/20'
                 }`}
               >
-                {currentUser ? currentUser.category : 'Tamu / Pengunjung'}
+                {currentUser ? currentUser.category : 'Tamu / Umum'}
               </span>
             </div>
-            <p className="text-sm text-white/85 mt-1">
+            <p className="text-sm text-white/90 mt-1">
               {isOrganizer
                 ? 'Kelola jadwal & publikasi event kampusmu.'
                 : 'Temukan event seru di UNJ hari ini.'}
@@ -128,8 +145,8 @@ export const BerandaPage: React.FC = () => {
 
           {!currentUser && (
             <Link
-              to="/home"
-              className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] font-display font-bold text-xs transition-colors whitespace-nowrap"
+              to="/"
+              className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] hover:brightness-95 text-[#0B2E22] font-display font-bold text-xs transition-all whitespace-nowrap"
             >
               Masuk / Pilih Peran
             </Link>
@@ -137,7 +154,7 @@ export const BerandaPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Responsive Layout: Left Calendar + Organizer CTA, Right Search + Events */}
+      {/* Main Responsive Layout */}
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4 space-y-4">
           {/* Mini Calendar Strip matching PDF Page 3 */}
@@ -189,7 +206,7 @@ export const BerandaPage: React.FC = () => {
                     <span
                       className={`w-8 h-8 mt-1 rounded-full flex items-center justify-center text-xs font-bold tabular-nums transition-colors ${
                         isSelected
-                          ? 'bg-[#F7DC3D] text-[#0B2E22] shadow-xs'
+                          ? 'bg-gradient-to-br from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] shadow-xs'
                           : 'text-[#0B2E22]'
                       }`}
                     >
@@ -230,7 +247,7 @@ export const BerandaPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/upload-event')}
-              className="w-full py-3.5 px-5 rounded-2xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white font-display font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Plus className="w-5 h-5 text-[#F7DC3D]" />
               Buat Event Baru
@@ -240,7 +257,7 @@ export const BerandaPage: React.FC = () => {
 
         {/* Right Column: Search, Category Chips, and Event Lists */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Search Bar + Filter Button matching PDF Page 3 */}
+          {/* Search Bar + Yellow Filter Button matching PDF Page 3 */}
           <div className="flex items-center gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -256,26 +273,27 @@ export const BerandaPage: React.FC = () => {
               type="button"
               onClick={() => setCalendarOpen(true)}
               aria-label="Filter Kalender"
-              className="w-12 h-12 rounded-2xl bg-[#F7DC3D] hover:bg-[#EAD02F] text-[#0B2E22] flex items-center justify-center shrink-0 shadow-xs transition-colors cursor-pointer"
+              className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F7DC3D] to-[#ECC31D] hover:brightness-95 text-[#0B2E22] flex items-center justify-center shrink-0 shadow-xs transition-all cursor-pointer"
             >
               <SlidersHorizontal className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Category Chips */}
+          {/* Category Chips with icons matching PDF Page 3 */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {CATEGORIES.map((cat) => (
               <button
-                key={cat}
+                key={cat.label}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedCategory === cat
+                onClick={() => setSelectedCategory(cat.label)}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
+                  selectedCategory === cat.label
                     ? 'bg-[#085E45] text-white shadow-xs'
                     : 'bg-white text-[#0B2E22] border border-slate-200 hover:border-[#085E45]'
                 }`}
               >
-                {cat}
+                {cat.icon}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -317,10 +335,10 @@ export const BerandaPage: React.FC = () => {
                         className="w-20 h-20 rounded-xl object-cover shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-bold text-[#085E45] tabular-nums">
+                        <span className="inline-block bg-[#F7DC3D]/45 text-[#0B2E22] px-2 py-0.5 rounded-md text-[10px] font-bold tabular-nums">
                           {formatShortDateBadge(ev.date)} · {ev.startTime} WIB
-                        </p>
-                        <h3 className="font-display font-bold text-sm text-[#0B2E22] truncate mt-0.5">
+                        </span>
+                        <h3 className="font-display font-bold text-sm text-[#0B2E22] truncate mt-1">
                           {ev.title}
                         </h3>
                         <p className="text-xs text-slate-500 flex items-center gap-1 truncate mt-0.5">
@@ -332,7 +350,6 @@ export const BerandaPage: React.FC = () => {
                             <Users className="w-3 h-3" />
                             {ev.status} · {getTotalParticipants(ev)} Peserta
                           </span>
-                          {/* Only organizer's own event gets Kelola button */}
                           <button
                             type="button"
                             onClick={() => navigate(`/upload-event?edit=${ev.id}`)}
@@ -400,7 +417,7 @@ export const BerandaPage: React.FC = () => {
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#085E45] tabular-nums">
-                            <span className="bg-[#F7DC3D]/40 text-[#0B2E22] px-2 py-0.5 rounded-md">
+                            <span className="bg-gradient-to-r from-[#F7DC3D]/60 to-[#F7DC3D]/35 text-[#0B2E22] px-2.5 py-0.5 rounded-md">
                               {formatShortDateBadge(ev.date)} · {ev.startTime} WIB
                             </span>
                             <span>{ev.category}</span>
@@ -441,7 +458,7 @@ export const BerandaPage: React.FC = () => {
                                 e.stopPropagation();
                                 navigate(`/event/${ev.id}`);
                               }}
-                              className="px-4 py-1.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white text-xs font-bold transition-colors cursor-pointer"
+                              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#085E45] to-[#0B3C2B] hover:brightness-110 text-white text-xs font-bold transition-all cursor-pointer"
                             >
                               Lihat Detail
                             </button>

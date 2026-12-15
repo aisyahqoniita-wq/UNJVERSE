@@ -58,10 +58,8 @@ export const ProfilPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
   const [notifOpen, setNotifOpen] = useState(false);
 
-  // Quick Jalur C inline picker ("Fitur apa yang dipilih?")
   const [quickActionMode, setQuickActionMode] = useState<'none' | 'save' | 'buy'>('none');
 
-  // Edit profile state
   const [editName, setEditName] = useState(currentUser?.name || '');
   const [editPhone, setEditPhone] = useState(currentUser?.phone || '');
   const [editEmail, setEditEmail] = useState(currentUser?.email || '');
@@ -112,85 +110,139 @@ export const ProfilPage: React.FC = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/home');
+    navigate('/');
   };
 
   return (
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-5 pb-10">
-        {/* Top Profile Header Card matching PDF Page 7 */}
-        <section className="bg-[#085E45] text-white rounded-3xl p-6 shadow-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-white text-[#085E45] flex items-center justify-center shrink-0 border-2 border-[#F7DC3D]">
-                <UserIcon className="w-8 h-8" />
-              </div>
-              <div>
-                <h1 className="font-display font-extrabold text-xl sm:text-2xl">
-                  {currentUser.name}
-                </h1>
-                <p className="text-xs sm:text-sm text-[#F7DC3D] font-semibold mt-0.5">
-                  {isOrganizer
-                    ? `Penyelenggara ${currentUser.category}`
-                    : currentUser.category}
-                  {currentUser.nim ? ` · NIM ${currentUser.nim}` : ''}
-                </p>
-              </div>
+        {/* Top Profile Header Card matching PDF Page 7 (curved gradient header + overlapping avatar) */}
+        <section className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10">
+          <div className="relative bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#1A6B42] px-6 pt-5 pb-14 text-white">
+            <div className="flex items-center justify-between">
+              <Link
+                to="/"
+                className="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Home className="w-3.5 h-3.5 text-[#F7DC3D]" />
+                Kembali ke Home
+              </Link>
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                aria-label="Pengaturan Akun"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Settings className="w-4 h-4 text-[#F7DC3D]" />
+              </button>
             </div>
-
-            <Link
-              to="/home"
-              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            <svg
+              viewBox="0 0 600 50"
+              className="absolute bottom-0 left-0 w-full h-7"
+              preserveAspectRatio="none"
+              aria-hidden="true"
             >
-              <Home className="w-3.5 h-3.5 text-[#F7DC3D]" />
-              Kembali ke Home
-            </Link>
+              <path fill="#FFFFFF" d="M0,15 Q300,55 600,15 L600,50 L0,50 Z" />
+            </svg>
           </div>
 
-          {/* 3 Stats Box matching PDF Page 7 */}
-          {isOrganizer ? (
-            <div className="grid grid-cols-3 gap-3 mt-6">
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {myOrgEvents.length}
-                </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Event Dibuat</p>
+          <div className="px-6 pb-6 -mt-12 relative z-10 text-center flex flex-col items-center">
+            <div className="relative">
+              <div className="w-24 h-24 rounded-full bg-[#e8f2ee] text-[#085E45] flex items-center justify-center border-4 border-white shadow-md">
+                <UserIcon className="w-11 h-11" />
               </div>
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {myOrgPress.length}
-                </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Press Release</p>
-              </div>
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {totalOrgParticipants}
-                </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Total Peserta</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('data-diri')}
+                aria-label="Edit Data Diri"
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#F7DC3D] text-[#0B2E22] border-2 border-white flex items-center justify-center shadow-xs hover:brightness-95 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+              </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-3 gap-3 mt-6">
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {myTransactions.filter((t) => t.status === 'Berhasil').length}
-                </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Event Diikuti</p>
+
+            <h1 className="font-display font-extrabold text-xl sm:text-2xl text-[#0B2E22] mt-3">
+              {currentUser.name}
+            </h1>
+            <p className="text-xs sm:text-sm text-[#085E45] font-semibold mt-0.5">
+              {isOrganizer
+                ? `Penyelenggara ${currentUser.category}`
+                : currentUser.category}
+              {currentUser.nim ? ` · NIM ${currentUser.nim}` : ''}
+            </p>
+
+            {/* Mode pill matching PDF Page 7 Pembuat Event */}
+            {isOrganizer ? (
+              <div className="grid grid-cols-2 gap-2 w-full max-w-xs mt-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('/beranda')}
+                  className="py-2 px-3 rounded-full bg-[#F7F8F4] border border-slate-200 text-xs font-bold text-[#0B2E22] hover:border-[#085E45] cursor-pointer"
+                >
+                  Pencari Event
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('events')}
+                  className="py-2 px-3 rounded-full bg-gradient-to-r from-[#085E45] to-[#0B3C2B] text-white text-xs font-bold cursor-pointer"
+                >
+                  Penyelenggara Event
+                </button>
               </div>
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {mySaved.length}
+            ) : null}
+
+            {/* 3 Stats Box matching PDF Page 7 */}
+            {isOrganizer ? (
+              <div className="w-full max-w-lg mt-5 bg-[#F7F8F4] rounded-2xl p-4 border border-slate-200/80">
+                <p className="text-[11px] font-bold text-[#085E45] mb-2">
+                  Aktivitas Saya
                 </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Event Tersimpan</p>
+                <div className="grid grid-cols-3 gap-2 divide-x divide-slate-200">
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#0B2E22] tabular-nums">
+                      {myOrgEvents.length}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Event Dibuat</p>
+                  </div>
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#0B2E22] tabular-nums">
+                      {myOrgPress.length}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Press Release</p>
+                  </div>
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#0B2E22] tabular-nums">
+                      {totalOrgParticipants}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Peserta / Tiket</p>
+                  </div>
+                </div>
               </div>
-              <div className="bg-white/10 rounded-2xl p-3 text-center">
-                <p className="font-display font-extrabold text-xl text-[#F7DC3D] tabular-nums">
-                  {myTickets.length}
-                </p>
-                <p className="text-[11px] text-white/85 mt-0.5">Tiket Terbit</p>
+            ) : (
+              <div className="w-full max-w-lg mt-5 bg-[#F7F8F4] rounded-2xl p-4 border border-slate-200/80">
+                <div className="grid grid-cols-3 gap-2 divide-x divide-slate-200">
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#085E45] tabular-nums">
+                      {myTransactions.filter((t) => t.status === 'Berhasil').length}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Event Diikuti</p>
+                  </div>
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#085E45] tabular-nums">
+                      {mySaved.length}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Event Tersimpan</p>
+                  </div>
+                  <div>
+                    <p className="font-display font-extrabold text-xl text-[#085E45] tabular-nums">
+                      {myTickets.length}
+                    </p>
+                    <p className="text-[11px] text-slate-600">Tiket Terbit</p>
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         {/* Flowchart Jalur C Decision Bar inside Halaman Pengguna ("Fitur apa yang dipilih?") */}
@@ -234,7 +286,7 @@ export const ProfilPage: React.FC = () => {
                 Beli Tiket
               </button>
               <Link
-                to="/home"
+                to="/"
                 className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
               >
                 Tidak (Kembali ke Home)
@@ -282,7 +334,6 @@ export const ProfilPage: React.FC = () => {
 
         {/* Menu & Active Tab Area */}
         <div className="grid md:grid-cols-12 gap-5 items-start">
-          {/* Left Menu List matching PDF Page 7 */}
           <aside className="md:col-span-5 bg-white rounded-3xl shadow-xs border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
             <button
               type="button"
@@ -784,8 +835,8 @@ export const ProfilPage: React.FC = () => {
                   Tentang UNJVERSE
                 </h2>
                 <p>
-                  UNJVERSE — &ldquo;Every Campus Event, One Universe.&rdquo; adalah
-                  platform manajemen event kampus Universitas Negeri Jakarta untuk
+                  UNJVERSE — &ldquo;Every Events, One Universe.&rdquo; adalah platform
+                  manajemen event kampus Universitas Negeri Jakarta untuk
                   menghubungkan mahasiswa, masyarakat umum, dan penyelenggara kegiatan
                   kampus.
                 </p>
