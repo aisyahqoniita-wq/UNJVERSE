@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  KeyRound,
-  Sparkles,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { UnjOrbitEmblem } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
@@ -29,7 +24,6 @@ export const LoginTamuPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
-  // OTP simulation state
   const [generatedOtp, setGeneratedOtp] = useState<string>('482910');
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
@@ -52,10 +46,10 @@ export const LoginTamuPage: React.FC = () => {
     const newCode = String(Math.floor(100000 + Math.random() * 900000));
     setGeneratedOtp(newCode);
     setOtpSent(true);
-    showToast(`Kode OTP simulasi dikirim: ${newCode}`);
+    showToast(`Kode verifikasi OTP dikirim: ${newCode}`);
   };
 
-  const completeFlowchartPostLogin = () => {
+  const completePostLogin = () => {
     if (pendingAction?.type === 'save' && pendingAction.eventId) {
       saveEventExplicit(pendingAction.eventId);
       const evtId = pendingAction.eventId;
@@ -74,7 +68,7 @@ export const LoginTamuPage: React.FC = () => {
       navigate('/profil');
       return;
     }
-    navigate('/beranda');
+    navigate('/');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,23 +87,21 @@ export const LoginTamuPage: React.FC = () => {
       setErrorMsg('Format email tidak valid (contoh: nama@unj.ac.id).');
       return;
     }
-    if (category === 'Mahasiswa Umum/Luar UNJ' && !isValidPhone(phone)) {
-      setErrorMsg('Nomor handphone wajib diisi dengan format Indonesia yang valid (08xx).');
+    if (category === 'Luar UNJ/Umum' && !isValidPhone(phone)) {
+      setErrorMsg('Nomor handphone wajib diisi dengan format yang valid (08xx).');
       return;
     }
     if (category === 'Mahasiswa UNJ' && !phone.trim()) {
-      setErrorMsg('Nomor handphone atau kontak aktif wajib diisi.');
+      setErrorMsg('Nomor handphone aktif wajib diisi.');
       return;
     }
 
     if (!otpSent) {
-      setErrorMsg('Silakan klik "Kirim OTP" lalu masukkan kode verifikasi untuk masuk.');
+      setErrorMsg('Silakan tekan "Kirim OTP" lalu masukkan kode verifikasi.');
       return;
     }
     if (otpInput.trim() !== generatedOtp) {
-      setErrorMsg(
-        `Kode OTP tidak sesuai (Login Gagal — kembali ke Input Akun Tamu). Kode demo aktif: ${generatedOtp}`
-      );
+      setErrorMsg(`Kode OTP tidak sesuai. Periksa kembali kode OTP Anda (${generatedOtp}).`);
       return;
     }
 
@@ -120,11 +112,11 @@ export const LoginTamuPage: React.FC = () => {
       nim: category === 'Mahasiswa UNJ' ? nim : undefined,
       category,
     });
-    showToast('Verifikasi OTP berhasil! Selamat datang di UNJVERSE.');
-    completeFlowchartPostLogin();
+    showToast('Login berhasil! Selamat datang di UNJVERSE.');
+    completePostLogin();
   };
 
-  const handleDemoFill = () => {
+  const handleQuickSample = () => {
     setErrorMsg(null);
     if (category === 'Mahasiswa UNJ') {
       setName('Nadia Putri');
@@ -141,17 +133,28 @@ export const LoginTamuPage: React.FC = () => {
     setOtpInput(generatedOtp);
   };
 
-  const handleGoogleDemoLogin = () => {
+  const handleGoogleLogin = () => {
     loginWithGoogleDemo(category);
-    showToast('Login Google (Mode Simulasi Demo) berhasil!');
-    completeFlowchartPostLogin();
+    showToast('Berhasil masuk dengan akun Google.');
+    completePostLogin();
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#234a1b] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md bg-[#FAFBF7] rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/25">
-        {/* Top Green Wave Header matching PDF Page 2 Screen 2 */}
-        <div className="relative bg-gradient-to-br from-[#085E45] via-[#0B3C2B] to-[#085E45] pt-5 pb-14 px-6 text-white">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      className="min-h-screen bg-[#0D3B28] flex items-center justify-center p-4 sm:p-6 overflow-x-hidden"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-md bg-white rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15"
+      >
+        {/* Top Dark Green Header matching UNJ Orbit Crest background */}
+        <div className="relative bg-[#0D3B28] pt-5 pb-12 px-6 text-white">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -161,24 +164,23 @@ export const LoginTamuPage: React.FC = () => {
             Kembali
           </button>
 
+          <div className="relative z-10 flex justify-center mt-1">
+            <UnjOrbitEmblem className="w-36 h-24" />
+          </div>
+
           <svg
-            viewBox="0 0 400 85"
-            className="absolute bottom-0 left-0 w-full h-12"
+            viewBox="0 0 400 80"
+            className="absolute bottom-0 left-0 w-full h-11"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path fill="#0D7053" opacity="0.7" d="M0,22 Q115,64 235,20 T400,38 L400,85 L0,85 Z" />
-            <path fill="#F7DC3D" d="M0,45 Q110,8 230,48 T400,22 L400,85 L0,85 Z" />
-            <path fill="#FAFBF7" d="M0,60 Q130,22 250,56 T400,40 L400,85 L0,85 Z" />
+            <path fill="#085E45" opacity="0.7" d="M0,22 Q115,64 235,20 T400,38 L400,80 L0,80 Z" />
+            <path fill="#F7DC3D" d="M0,45 Q110,8 230,48 T400,22 L400,80 L0,80 Z" />
+            <path fill="#FFFFFF" d="M0,60 Q130,22 250,56 T400,40 L400,80 L0,80 Z" />
           </svg>
         </div>
 
-        {/* Overlapping UNJ Orbit Emblem Crest matching PDF Page 2 */}
-        <div className="relative z-10 -mt-12 flex justify-center">
-          <UnjOrbitEmblem className="w-28 h-20 drop-shadow-md" />
-        </div>
-
-        <div className="px-6 pb-8 pt-1">
+        <div className="px-6 pb-8 pt-2">
           <div className="text-center mb-5">
             <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
               Masuk Sebagai Tamu
@@ -193,32 +195,30 @@ export const LoginTamuPage: React.FC = () => {
                   ? 'Simpan Event'
                   : pendingAction.type === 'buy'
                   ? 'Beli Tiket'
-                  : 'Akses Halaman Pengguna'}
+                  : 'Profil Pengguna'}
               </p>
             )}
           </div>
 
-          {/* Segmented Category Switcher matching PDF Page 2 */}
+          {/* Segmented Category Switcher: Mahasiswa UNJ / Luar UNJ/Umum */}
           <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F7DC3D]/25 rounded-full mb-5">
-            {(['Mahasiswa UNJ', 'Mahasiswa Umum/Luar UNJ'] as TamuCategory[]).map(
-              (cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => {
-                    setCategory(cat);
-                    setErrorMsg(null);
-                  }}
-                  className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer truncate ${
-                    category === cat
-                      ? 'bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] shadow-xs'
-                      : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
-                  }`}
-                >
-                  {cat === 'Mahasiswa UNJ' ? 'Mahasiswa UNJ' : 'Mahasiswa Umum/Luar'}
-                </button>
-              )
-            )}
+            {(['Mahasiswa UNJ', 'Luar UNJ/Umum'] as TamuCategory[]).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategory(cat);
+                  setErrorMsg(null);
+                }}
+                className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer truncate ${
+                  category === cat
+                    ? 'bg-gradient-to-r from-[#F7DC3D] to-[#ECC31D] text-[#0B2E22] shadow-xs'
+                    : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
 
           {errorMsg && (
@@ -267,9 +267,7 @@ export const LoginTamuPage: React.FC = () => {
               <input
                 type="email"
                 placeholder={
-                  category === 'Mahasiswa UNJ'
-                    ? 'nama@unj.ac.id'
-                    : 'nama@gmail.com'
+                  category === 'Mahasiswa UNJ' ? 'nama@unj.ac.id' : 'nama@gmail.com'
                 }
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -291,11 +289,11 @@ export const LoginTamuPage: React.FC = () => {
             </div>
 
             {/* OTP Verification block */}
-            <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+            <div className="bg-[#F7F8F4] border border-slate-200 rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-[#085E45]" />
-                  Verifikasi OTP (Simulasi)
+                  Verifikasi OTP
                 </span>
                 <button
                   type="button"
@@ -309,14 +307,14 @@ export const LoginTamuPage: React.FC = () => {
                 <div className="space-y-1.5">
                   <p className="text-[11px] text-[#085E45] bg-[#085E45]/10 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    Kode OTP demo Anda: <strong className="font-mono">{generatedOtp}</strong>
+                    Kode OTP: <strong className="font-mono">{generatedOtp}</strong>
                   </p>
                   <input
                     type="text"
                     placeholder="Masukkan 6 digit kode OTP"
                     value={otpInput}
                     onChange={(e) => setOtpInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:border-[#085E45]"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm font-mono focus:outline-none focus:border-[#085E45]"
                   />
                 </div>
               )}
@@ -325,11 +323,10 @@ export const LoginTamuPage: React.FC = () => {
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={handleDemoFill}
-                className="text-xs font-semibold text-[#085E45] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                onClick={handleQuickSample}
+                className="text-xs font-semibold text-[#085E45] hover:underline cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Isi Data Demo Cepat
+                Gunakan Akun Contoh
               </button>
             </div>
 
@@ -349,19 +346,18 @@ export const LoginTamuPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleGoogleDemoLogin}
+            onClick={handleGoogleLogin}
             className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#0B2E22] font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
           >
             <span className="font-bold text-base text-[#085E45]">G</span>
-            <span>Akun Google (Simulasi Demo)</span>
+            <span>Masuk dengan Google</span>
           </button>
 
           <p className="text-[11px] text-center text-slate-500 mt-4 leading-relaxed">
-            Autentikasi ini berjalan dalam mode simulasi demo. Dengan masuk, Anda
-            menyetujui Ketentuan Layanan UNJVERSE.
+            Dengan masuk, Anda menyetujui Ketentuan Layanan UNJVERSE.
           </p>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

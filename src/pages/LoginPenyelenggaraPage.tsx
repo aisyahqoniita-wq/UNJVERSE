@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Info,
-  Sparkles,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Info } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { UnjOrbitEmblem } from '../components/UnjverseLogo';
 import { useUnjverse } from '../context/UnjverseContext';
@@ -48,10 +42,10 @@ export const LoginPenyelenggaraPage: React.FC = () => {
     }
 
     showToast(`Berhasil masuk sebagai ${result.user?.name}`);
-    navigate('/beranda');
+    navigate('/');
   };
 
-  const handleDemoFill = () => {
+  const handleQuickFill = () => {
     setErrorMsg(null);
     if (category === 'Internal') {
       setIdentifier('bem@unj.ac.id');
@@ -63,10 +57,21 @@ export const LoginPenyelenggaraPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0B2E22] via-[#085E45] to-[#234a1b] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md bg-[#FAFBF7] rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/25">
-        {/* Top Green Wave Header matching PDF Page 2 Screen 3 */}
-        <div className="relative bg-gradient-to-br from-[#085E45] via-[#0B3C2B] to-[#085E45] pt-5 pb-14 px-6 text-white">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      className="min-h-screen bg-[#0D3B28] flex items-center justify-center p-4 sm:p-6 overflow-x-hidden"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-md bg-white rounded-[2.25rem] overflow-hidden shadow-2xl border border-white/15"
+      >
+        {/* Top Dark Green Header matching UNJ Orbit Crest background */}
+        <div className="relative bg-[#0D3B28] pt-5 pb-12 px-6 text-white">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -76,30 +81,29 @@ export const LoginPenyelenggaraPage: React.FC = () => {
             Kembali
           </button>
 
+          <div className="relative z-10 flex justify-center mt-1">
+            <UnjOrbitEmblem className="w-36 h-24" />
+          </div>
+
           <svg
-            viewBox="0 0 400 85"
-            className="absolute bottom-0 left-0 w-full h-12"
+            viewBox="0 0 400 80"
+            className="absolute bottom-0 left-0 w-full h-11"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path fill="#0D7053" opacity="0.7" d="M0,22 Q115,64 235,20 T400,38 L400,85 L0,85 Z" />
-            <path fill="#F7DC3D" d="M0,45 Q110,8 230,48 T400,22 L400,85 L0,85 Z" />
-            <path fill="#FAFBF7" d="M0,60 Q130,22 250,56 T400,40 L400,85 L0,85 Z" />
+            <path fill="#085E45" opacity="0.7" d="M0,22 Q115,64 235,20 T400,38 L400,80 L0,80 Z" />
+            <path fill="#F7DC3D" d="M0,45 Q110,8 230,48 T400,22 L400,80 L0,80 Z" />
+            <path fill="#FFFFFF" d="M0,60 Q130,22 250,56 T400,40 L400,80 L0,80 Z" />
           </svg>
         </div>
 
-        {/* Overlapping UNJ Orbit Emblem Crest matching PDF Page 2 */}
-        <div className="relative z-10 -mt-12 flex justify-center">
-          <UnjOrbitEmblem className="w-28 h-20 drop-shadow-md" />
-        </div>
-
-        <div className="px-6 pb-8 pt-1">
+        <div className="px-6 pb-8 pt-2">
           <div className="text-center mb-5">
             <h1 className="font-display font-extrabold text-2xl text-[#0B2E22]">
               Masuk Sebagai Penyelenggara
             </h1>
             <p className="text-xs text-slate-600 mt-1">
-              Silakan pilih kategori di bawah
+              Silakan pilih kategori penyelenggara di bawah
             </p>
           </div>
 
@@ -138,7 +142,7 @@ export const LoginPenyelenggaraPage: React.FC = () => {
             <div className="mb-4 p-3 rounded-xl bg-[#085E45]/10 border border-[#085E45]/20 text-[#0B2E22] text-xs flex items-start gap-2">
               <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#085E45]" />
               <div>
-                <p className="font-bold">Kredensial Akun Demo Penyelenggara:</p>
+                <p className="font-bold">Info Akun Penyelenggara:</p>
                 <p className="mt-0.5">
                   Internal: <span className="font-mono">bem@unj.ac.id</span> /{' '}
                   <span className="font-mono">unjverse2026</span>
@@ -195,11 +199,10 @@ export const LoginPenyelenggaraPage: React.FC = () => {
             <div className="flex items-center justify-between text-xs">
               <button
                 type="button"
-                onClick={handleDemoFill}
-                className="font-semibold text-[#085E45] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                onClick={handleQuickFill}
+                className="font-semibold text-[#085E45] hover:underline cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Isi Akun Demo {category}
+                Gunakan Akun Contoh {category}
               </button>
               <button
                 type="button"
@@ -219,11 +222,10 @@ export const LoginPenyelenggaraPage: React.FC = () => {
           </form>
 
           <p className="text-[11px] text-center text-slate-500 mt-5 leading-relaxed">
-            Dengan masuk, Anda menyetujui Ketentuan Layanan Penyelenggara UNJVERSE
-            (Simulasi Demo).
+            Dengan masuk, Anda menyetujui Ketentuan Layanan Penyelenggara UNJVERSE.
           </p>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

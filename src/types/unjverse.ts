@@ -1,9 +1,32 @@
 export type UserRole = 'tamu' | 'penyelenggara';
 
-export type TamuCategory = 'Mahasiswa UNJ' | 'Mahasiswa Umum/Luar UNJ';
+export type TamuCategory = 'Mahasiswa UNJ' | 'Luar UNJ/Umum';
 export type PenyelenggaraCategory = 'Internal' | 'Eksternal';
 
-export type EventCategory = 'Seminar' | 'Konser' | 'Lomba' | 'Workshop' | 'Kegiatan';
+export type EventCategory =
+  | 'Talkshow'
+  | 'Seminar'
+  | 'Workshop'
+  | 'Kompetisi'
+  | 'Pameran'
+  | 'Festival'
+  | 'Pengabdian Masyarakat'
+  | 'Konser'
+  | 'Lomba'
+  | 'Kegiatan'
+  | 'Lainnya';
+
+export type FacultyUnit =
+  | 'FIP'
+  | 'FBS'
+  | 'FMIPA'
+  | 'FIS'
+  | 'FT'
+  | 'FE'
+  | 'FIK'
+  | 'FPPsi'
+  | 'Unit Kemahasiswaan';
+
 export type PressReleaseCategory = 'Event' | 'Kegiatan' | 'Prestasi';
 
 export interface User {
@@ -35,6 +58,7 @@ export interface CampusEvent {
   title: string;
   description: string;
   category: EventCategory;
+  faculty?: FacultyUnit;
   posterUrl: string;
   date: string; // YYYY-MM-DD
   startTime: string; // HH:mm
@@ -98,7 +122,7 @@ export interface PressRelease {
   imageUrl: string;
   summary: string;
   content: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   location?: string;
   relatedEventId?: string;
   authorId: string;
@@ -109,18 +133,12 @@ export interface PressRelease {
 
 export interface AppNotification {
   id: string;
-  userId: string; // 'all' or specific userId
+  userId: string;
   title: string;
   description: string;
   timestamp: string;
   isRead: boolean;
   type: 'save' | 'payment' | 'ticket' | 'publish' | 'schedule' | 'press';
-}
-
-export interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
 }
 
 export interface PendingFlowAction {

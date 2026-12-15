@@ -5,7 +5,8 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Home,
+  Edit3,
+  Info,
   MapPin,
   Ticket,
   UserCheck,
@@ -22,9 +23,11 @@ export const EventDetailPage: React.FC = () => {
   const {
     events,
     currentUser,
+    isGuest,
+    isVisitor,
+    isOrganizer,
     isEventSaved,
     toggleSaveEvent,
-    setPendingAction,
   } = useUnjverse();
 
   const event = events.find((e) => e.id === id);
@@ -38,7 +41,7 @@ export const EventDetailPage: React.FC = () => {
             Event tidak ditemukan
           </h1>
           <Link
-            to="/beranda"
+            to="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#085E45] text-white text-sm font-bold"
           >
             Kembali ke Beranda
@@ -48,106 +51,95 @@ export const EventDetailPage: React.FC = () => {
     );
   }
 
-  const saved = isEventSaved(event.id);
+  const saved = isVisitor && isEventSaved(event.id);
+  const isOwnEvent = isOrganizer && currentUser?.id === event.organizerId;
 
-  // Flowchart Jalur A: Simpan Event -> Sudah log in? -> If Tidak: Login Tamu -> Save Event
   const handleSaveAction = () => {
-    if (!currentUser) {
-      setPendingAction({ type: 'save', eventId: event.id });
-      navigate('/login/tamu');
-      return;
-    }
+    if (!isVisitor) return;
     const nowSaved = toggleSaveEvent(event.id);
     setJustSaved(nowSaved);
   };
 
-  // Flowchart Jalur A: Beli Tiket -> Sudah log in? -> If Tidak: Login Tamu -> Pilih Tiket & Pembayaran
   const handleBuyAction = () => {
-    if (!currentUser) {
-      setPendingAction({ type: 'buy', eventId: event.id });
-      navigate('/login/tamu');
-      return;
-    }
+    if (!isVisitor) return;
     navigate(`/checkout/${event.id}`);
   };
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6 pb-8">
-        {/* Top Breadcrumb Navigation */}
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-8">
         <div className="flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => navigate('/beranda')}
+            onClick={() => navigate(-1)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#085E45] hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Kembali ke Beranda
+            Kembali
           </button>
-
           <Link
-            to="/home"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#085E45]"
+            to="/"
+            className="text-xs font-semibold text-slate-500 hover:text-[#085E45]"
           >
-            <Home className="w-3.5 h-3.5" />
-            Tidak, Kembali ke Home
+            Beranda
           </Link>
         </div>
 
         {justSaved && saved && (
-          <div className="bg-[#085E45] text-white rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-sm">
+          <div className="bg-[#085E45] text-white rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-[#F7DC3D] shrink-0" />
               <span>
-                Event berhasil disimpan ke akun Anda! Anda dapat melihatnya di menu
-                Profil → Event Tersimpan.
+                Event disimpan! Lihat daftarnya di menu Profil → Event Tersimpan.
               </span>
             </div>
             <Link
-              to="/home"
+              to="/profil?tab=saved"
               className="text-xs font-bold text-[#F7DC3D] hover:underline shrink-0"
             >
-              Kembali ke Home
+              Lihat
             </Link>
           </div>
         )}
 
-        {/* Main Event Card matching PDF Page 5 */}
         <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#085E45]/10">
-          {/* Large Poster */}
           <div className="relative">
             <img
               src={event.posterUrl}
               alt={event.title}
               referrerPolicy="no-referrer"
-              className="w-full h-64 sm:h-80 object-cover"
+              className="w-full h-56 sm:h-80 object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E22]/75 via-transparent to-transparent" />
-            <button
-              type="button"
-              onClick={handleSaveAction}
-              aria-label="Simpan Event"
-              className={`absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer ${
-                saved
-                  ? 'bg-[#F7DC3D] text-[#0B2E22]'
-                  : 'bg-white/90 text-[#0B2E22] hover:bg-white'
-              }`}
-            >
-              <Bookmark className={`w-5 h-5 ${saved ? 'fill-current' : ''}`} />
-            </button>
-            <div className="absolute bottom-5 left-5 right-5 text-white">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#F7DC3D] text-[#0B2E22] text-xs font-bold mb-2">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E22]/80 via-transparent to-transparent" />
+
+            {/* Bookmark icon visible & interactive strictly for Pengunjung (Visitor) */}
+            {isVisitor && (
+              <button
+                type="button"
+                onClick={handleSaveAction}
+                aria-label="Simpan Event"
+                className={`absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer ${
+                  saved
+                    ? 'bg-[#F7DC3D] text-[#0B2E22]'
+                    : 'bg-white/90 text-[#0B2E22] hover:bg-white'
+                }`}
+              >
+                <Bookmark className={`w-5 h-5 ${saved ? 'fill-current' : ''}`} />
+              </button>
+            )}
+
+            <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 text-white">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#F7DC3D] text-[#0B2E22] text-[11px] font-bold mb-1.5">
                 {event.category}
               </span>
-              <h1 className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
+              <h1 className="font-display font-extrabold text-xl sm:text-3xl leading-tight">
                 {event.title}
               </h1>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
-            {/* Key Details Grid matching PDF Page 5 */}
-            <div className="grid sm:grid-cols-2 gap-4 bg-[#F7F8F4] p-4 rounded-2xl border border-[#085E45]/10">
+          <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+            <div className="grid sm:grid-cols-2 gap-3.5 sm:gap-4 bg-[#F7F8F4] p-4 rounded-2xl border border-[#085E45]/10">
               <div className="flex items-start gap-3">
                 <Calendar className="w-5 h-5 text-[#085E45] shrink-0 mt-0.5" />
                 <div>
@@ -186,17 +178,15 @@ export const EventDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Description */}
             <div className="space-y-2">
-              <h2 className="font-display font-bold text-lg text-[#0B2E22]">
+              <h2 className="font-display font-bold text-base sm:text-lg text-[#0B2E22]">
                 Tentang Acara
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                 {event.description}
               </p>
             </div>
 
-            {/* Requirements & Contact */}
             <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
               <div>
                 <h3 className="font-display font-bold text-sm text-[#0B2E22]">
@@ -216,7 +206,6 @@ export const EventDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Ticket Options Preview */}
             {event.hasTicket && event.ticketTiers.length > 0 && (
               <div className="space-y-3 pt-2 border-t border-slate-100">
                 <h3 className="font-display font-bold text-base text-[#0B2E22]">
@@ -236,7 +225,7 @@ export const EventDetailPage: React.FC = () => {
                               {tier.name}
                             </p>
                             <span className="font-display font-extrabold text-sm text-[#085E45] tabular-nums">
-                              {formatRupiah(tier.price)}
+                              {tier.price === 0 ? 'Gratis' : formatRupiah(tier.price)}
                             </span>
                           </div>
                           <p className="text-xs text-slate-600 mt-1">
@@ -253,39 +242,74 @@ export const EventDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Flowchart Decision Bar: Save Event / Beli Tiket / Tidak (Kembali ke Home) */}
-            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button
-                type="button"
-                onClick={handleSaveAction}
-                className={`px-5 py-3.5 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-2 border transition-colors cursor-pointer ${
-                  saved
-                    ? 'bg-[#F7DC3D] border-[#F7DC3D] text-[#0B2E22]'
-                    : 'bg-white border-[#085E45] text-[#085E45] hover:bg-[#085E45]/5'
-                }`}
-              >
-                <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
-                {saved ? 'Event Tersimpan' : 'Simpan Event'}
-              </button>
-
-              {event.hasTicket && (
+            {/* Strict Role-Based Action Bar */}
+            {isVisitor && (
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   type="button"
-                  onClick={handleBuyAction}
-                  className="flex-1 px-6 py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                  onClick={handleSaveAction}
+                  className={`px-5 py-3.5 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-2 border transition-colors cursor-pointer ${
+                    saved
+                      ? 'bg-[#F7DC3D] border-[#F7DC3D] text-[#0B2E22]'
+                      : 'bg-white border-[#085E45] text-[#085E45] hover:bg-[#085E45]/5'
+                  }`}
                 >
-                  <Ticket className="w-4 h-4 text-[#F7DC3D]" />
-                  Beli Tiket
+                  <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
+                  {saved ? 'Event Tersimpan' : 'Simpan Event'}
                 </button>
-              )}
 
-              <Link
-                to="/home"
-                className="px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B2E22] font-semibold text-sm text-center transition-colors"
-              >
-                Kembali ke Home
-              </Link>
-            </div>
+                {event.hasTicket && (
+                  <button
+                    type="button"
+                    onClick={handleBuyAction}
+                    className="flex-1 px-6 py-3.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Ticket className="w-4 h-4 text-[#F7DC3D]" />
+                    Beli Tiket
+                  </button>
+                )}
+              </div>
+            )}
+
+            {isGuest && (
+              <div className="pt-4 border-t border-slate-100">
+                <div className="bg-[#F7F8F4] border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5 text-xs text-slate-600">
+                    <Info className="w-4 h-4 text-[#085E45] shrink-0 mt-0.5" />
+                    <span>
+                      Mode lihat saja. Masuk sebagai Pengunjung melalui menu Profil
+                      untuk menyimpan event atau membeli tiket.
+                    </span>
+                  </div>
+                  <Link
+                    to="/pilih-peran"
+                    className="px-4 py-2.5 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-xs text-center shrink-0 transition-colors"
+                  >
+                    Masuk via Profil
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {isOrganizer && (
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-slate-600 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-[#085E45] shrink-0" />
+                  <span>
+                    Akun Penyelenggara hanya dapat mengelola event dan press release.
+                  </span>
+                </p>
+                {isOwnEvent && (
+                  <Link
+                    to={`/upload-event?edit=${event.id}`}
+                    className="px-5 py-3 rounded-xl bg-[#085E45] hover:bg-[#064935] text-white font-display font-bold text-xs inline-flex items-center justify-center gap-2 shrink-0"
+                  >
+                    <Edit3 className="w-4 h-4 text-[#F7DC3D]" />
+                    Kelola Event Ini
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

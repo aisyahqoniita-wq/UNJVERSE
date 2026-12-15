@@ -5,7 +5,6 @@ import {
   INITIAL_NOTIFICATIONS,
   INITIAL_PRESS_RELEASES,
   INITIAL_SAVED_EVENTS,
-  INITIAL_TEAM,
   INITIAL_TICKETS,
   INITIAL_TRANSACTIONS,
 } from '../data/seedData';
@@ -17,28 +16,23 @@ import {
   PressRelease,
   SavedEvent,
   TamuCategory,
-  TeamMember,
   Ticket,
   Transaction,
   User,
 } from '../types/unjverse';
 
-interface ContactInfo {
-  email: string;
-  instagram: string;
-}
-
 interface UnjverseContextValue {
   users: User[];
   currentUser: User | null;
+  isGuest: boolean;
+  isVisitor: boolean;
+  isOrganizer: boolean;
   events: CampusEvent[];
   savedEvents: SavedEvent[];
   tickets: Ticket[];
   transactions: Transaction[];
   pressReleases: PressRelease[];
   notifications: AppNotification[];
-  teamMembers: TeamMember[];
-  contactInfo: ContactInfo;
   pendingAction: PendingFlowAction | null;
   toastMessage: string | null;
   setPendingAction: (action: PendingFlowAction | null) => void;
@@ -88,30 +82,26 @@ interface UnjverseContextValue {
   saveOrPublishPressRelease: (
     prData: Omit<PressRelease, 'id' | 'createdAt' | 'authorId' | 'authorName'>,
     existingId?: string
-  ) => PressRelease;
+  ) => PressRelease | null;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   addNotification: (
     notif: Omit<AppNotification, 'id' | 'timestamp' | 'isRead'>
   ) => void;
-  updateTeamMember: (id: string, name: string, role: string) => void;
-  updateContactInfo: (email: string, instagram: string) => void;
   resetDemoData: () => void;
 }
 
 const UnjverseContext = createContext<UnjverseContextValue | undefined>(undefined);
 
 const STORAGE_KEYS = {
-  USERS: 'unjverse_v1_users',
-  CURRENT_USER: 'unjverse_v1_current_user',
-  EVENTS: 'unjverse_v1_events',
-  SAVED: 'unjverse_v1_saved',
-  TICKETS: 'unjverse_v1_tickets',
-  TRANSACTIONS: 'unjverse_v1_transactions',
-  PRESS_RELEASES: 'unjverse_v1_press_releases',
-  NOTIFICATIONS: 'unjverse_v1_notifications',
-  TEAM: 'unjverse_v1_team',
-  CONTACT: 'unjverse_v1_contact',
+  USERS: 'unjverse_v2_users',
+  CURRENT_USER: 'unjverse_v2_current_user',
+  EVENTS: 'unjverse_v2_events',
+  SAVED: 'unjverse_v2_saved',
+  TICKETS: 'unjverse_v2_tickets',
+  TRANSACTIONS: 'unjverse_v2_transactions',
+  PRESS_RELEASES: 'unjverse_v2_press_releases',
+  NOTIFICATIONS: 'unjverse_v2_notifications',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -151,18 +141,13 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
   const [notifications, setNotifications] = useState<AppNotification[]>(() =>
     readStorage(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS)
   );
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(() =>
-    readStorage(STORAGE_KEYS.TEAM, INITIAL_TEAM)
-  );
-  const [contactInfo, setContactInfo] = useState<ContactInfo>(() =>
-    readStorage(STORAGE_KEYS.CONTACT, {
-      email: 'sevorteam@gmail.com',
-      instagram: '@unjverse',
-    })
-  );
 
   const [pendingAction, setPendingAction] = useState<PendingFlowAction | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const isGuest = currentUser === null;
+  const isVisitor = currentUser?.role === 'tamu';
+  const isOrganizer = currentUser?.role === 'penyelenggara';
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
@@ -196,19 +181,11 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(notifications));
   }, [notifications]);
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.TEAM, JSON.stringify(teamMembers));
-  }, [teamMembers]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.CONTACT, JSON.stringify(contactInfo));
-  }, [contactInfo]);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 3400);
+    }, 3200);
   };
 
   const addNotification = (
@@ -294,13 +271,13 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!matched) {
       return {
         success: false,
-        error: `Akun penyelenggara ${payload.category} tidak ditemukan. Gunakan akun demo atau periksa email/username.`,
+        error: `Akun penyelenggara ${payload.category} tidak ditemukan.`,
       };
     }
     if (matched.password && matched.password !== payload.password) {
       return {
         success: false,
-        error: 'Kata sandi tidak sesuai. Silakan periksa kembali atau klik "Lupa Kata Sandi?".',
+        error: 'Kata sandi tidak sesuai. Silakan periksa kembali.',
       };
     }
 
@@ -346,7 +323,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
   const logout = () => {
     setCurrentUser(null);
     setPendingAction(null);
-    showToast('Anda telah keluar dari akun UNJVERSE.');
+    showToast('Anda telah keluar dari akun.');
   };
 
   const updateCurrentUser = (updates: Partial<User>) => {
@@ -354,18 +331,22 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     const updated = { ...currentUser, ...updates };
     setCurrentUser(updated);
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
-    showToast('Profil akun berhasil diperbarui.');
+    showToast('Data profil berhasil diperbarui.');
   };
 
+  // RBAC: Only Pengunjung (tamu) can save events
   const isEventSaved = (eventId: string) => {
-    if (!currentUser) return false;
+    if (!currentUser || currentUser.role !== 'tamu') return false;
     return savedEvents.some(
       (s) => s.userId === currentUser.id && s.eventId === eventId
     );
   };
 
   const saveEventExplicit = (eventId: string) => {
-    if (!currentUser) return;
+    if (!currentUser || currentUser.role !== 'tamu') {
+      showToast('Fitur simpan event khusus untuk akun Pengunjung / Tamu.');
+      return;
+    }
     const already = savedEvents.some(
       (s) => s.userId === currentUser.id && s.eventId === eventId
     );
@@ -380,8 +361,8 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       setSavedEvents((prev) => [entry, ...prev]);
       addNotification({
         userId: currentUser.id,
-        title: 'Event Berhasil Disimpan',
-        description: `"${ev?.title || 'Event'}" telah ditambahkan ke daftar Event Tersimpan Anda.`,
+        title: 'Event Tersimpan',
+        description: `"${ev?.title || 'Event'}" telah ditambahkan ke daftar Event Tersimpan.`,
         type: 'save',
       });
     }
@@ -389,7 +370,10 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const toggleSaveEvent = (eventId: string): boolean => {
-    if (!currentUser) return false;
+    if (!currentUser || currentUser.role !== 'tamu') {
+      showToast('Fitur simpan event hanya tersedia untuk Pengunjung.');
+      return false;
+    }
     const existing = savedEvents.find(
       (s) => s.userId === currentUser.id && s.eventId === eventId
     );
@@ -408,7 +392,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       setSavedEvents((prev) => [entry, ...prev]);
       addNotification({
         userId: currentUser.id,
-        title: 'Event Berhasil Disimpan',
+        title: 'Event Tersimpan',
         description: `"${ev?.title || 'Event'}" masuk ke daftar Event Tersimpan.`,
         type: 'save',
       });
@@ -417,6 +401,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // RBAC: Only Pengunjung (tamu) can purchase tickets
   const purchaseTickets = (payload: {
     eventId: string;
     tierId: string;
@@ -433,7 +418,13 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     error?: string;
   } => {
     if (!currentUser) {
-      return { success: false, error: 'Silakan login terlebih dahulu.' };
+      return { success: false, error: 'Silakan masuk sebagai Pengunjung terlebih dahulu.' };
+    }
+    if (currentUser.role !== 'tamu') {
+      return {
+        success: false,
+        error: 'Akun Penyelenggara tidak dapat membeli tiket. Gunakan akun Pengunjung.',
+      };
     }
     const targetEvent = events.find((e) => e.id === payload.eventId);
     if (!targetEvent) {
@@ -469,8 +460,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       return {
         success: false,
         transaction: failedTrx,
-        error:
-          'Pembayaran tidak berhasil dikonfirmasi (Simulasi Gagal). Pesanan belum ditandai lunas. Silakan coba kembali.',
+        error: 'Pembayaran gagal diproses. Silakan coba kembali.',
       };
     }
 
@@ -510,7 +500,6 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       purchasedAt: new Date().toISOString(),
     };
 
-    // Deduct stock
     setEvents((prev) =>
       prev.map((ev) => {
         if (ev.id !== targetEvent.id) return ev;
@@ -530,23 +519,24 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
 
     addNotification({
       userId: currentUser.id,
-      title: 'Pembayaran Berhasil & Tiket Terbit',
-      description: `Tiket ${ticketId} untuk "${targetEvent.title}" telah disimpan ke menu Tiket Saya.`,
+      title: 'Pembayaran Berhasil',
+      description: `Tiket ${ticketId} untuk "${targetEvent.title}" telah disimpan di menu Tiket Saya.`,
       type: 'ticket',
     });
 
     return { success: true, ticket: newTicket, transaction: newTransaction };
   };
 
+  // RBAC: Only Penyelenggara can publish/edit events
   const publishOrSaveEvent = (
     eventData: Omit<CampusEvent, 'id' | 'createdAt' | 'organizerId'>,
     existingId?: string,
     simulatePaymentSuccess = true,
-    paymentMethod = 'QRIS (Simulasi)',
+    paymentMethod = 'QRIS',
     publicationFee = 0
   ): { success: boolean; event?: CampusEvent; error?: string } => {
-    if (!currentUser) {
-      return { success: false, error: 'Anda harus masuk sebagai Penyelenggara.' };
+    if (!currentUser || currentUser.role !== 'penyelenggara') {
+      return { success: false, error: 'Hanya Penyelenggara yang dapat mengunggah atau mengelola event.' };
     }
 
     if (!existingId && !simulatePaymentSuccess) {
@@ -563,8 +553,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       setTransactions((prev) => [failedTrx, ...prev]);
       return {
         success: false,
-        error:
-          'Pembayaran publikasi event gagal diverifikasi (Simulasi Gagal). Event belum dipublikasikan. Silakan coba kembali.',
+        error: 'Pembayaran publikasi gagal. Event belum dipublikasikan, silakan coba kembali.',
       };
     }
 
@@ -573,7 +562,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!existing || existing.organizerId !== currentUser.id) {
         return {
           success: false,
-          error: 'Anda tidak memiliki akses untuk mengubah event ini.',
+          error: 'Anda hanya dapat mengubah event milik Anda sendiri.',
         };
       }
       const scheduleChanged =
@@ -591,14 +580,14 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         addNotification({
           userId: 'all',
           title: 'Perubahan Jadwal Event',
-          description: `Jadwal/lokasi "${updatedEvent.title}" diperbarui menjadi ${updatedEvent.date} di ${updatedEvent.location}.`,
+          description: `Jadwal "${updatedEvent.title}" diperbarui menjadi ${updatedEvent.date} di ${updatedEvent.location}.`,
           type: 'schedule',
         });
       } else {
         addNotification({
           userId: currentUser.id,
           title: 'Event Diperbarui',
-          description: `Perubahan informasi pada "${updatedEvent.title}" telah disimpan.`,
+          description: `Perubahan informasi pada "${updatedEvent.title}" berhasil disimpan.`,
           type: 'publish',
         });
       }
@@ -632,7 +621,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     addNotification({
       userId: 'all',
       title: 'Event Baru Dipublikasikan',
-      description: `"${newEvent.title}" oleh ${newEvent.organizerName} kini tersedia di Beranda & Kalender UNJVERSE.`,
+      description: `"${newEvent.title}" oleh ${newEvent.organizerName} kini tersedia di Beranda.`,
       type: 'publish',
     });
 
@@ -640,15 +629,21 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     return { success: true, event: newEvent };
   };
 
+  // RBAC: Only Penyelenggara can compose/publish press releases
   const saveOrPublishPressRelease = (
     prData: Omit<PressRelease, 'id' | 'createdAt' | 'authorId' | 'authorName'>,
     existingId?: string
-  ): PressRelease => {
-    const authorId = currentUser?.id || 'org-bem-unj';
-    const authorName = currentUser?.name || 'Penyelenggara UNJVERSE';
+  ): PressRelease | null => {
+    if (!currentUser || currentUser.role !== 'penyelenggara') {
+      showToast('Hanya Penyelenggara yang dapat mengunggah Press Release.');
+      return null;
+    }
+
+    const authorId = currentUser.id;
+    const authorName = currentUser.name;
 
     if (existingId) {
-      let updatedItem!: PressRelease;
+      let updatedItem: PressRelease | null = null;
       setPressReleases((prev) =>
         prev.map((p) => {
           if (p.id === existingId && p.authorId === authorId) {
@@ -662,7 +657,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         addNotification({
           userId: 'all',
           title: 'Press Release Diterbitkan',
-          description: `"${prData.title}" telah dipublikasikan di halaman Press Release UNJVERSE.`,
+          description: `"${prData.title}" telah dipublikasikan.`,
           type: 'press',
         });
       }
@@ -686,7 +681,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       addNotification({
         userId: 'all',
         title: 'Press Release Diterbitkan',
-        description: `"${created.title}" telah dipublikasikan di halaman Press Release UNJVERSE.`,
+        description: `"${created.title}" telah dipublikasikan.`,
         type: 'press',
       });
     }
@@ -708,18 +703,6 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
   };
 
-  const updateTeamMember = (id: string, name: string, role: string) => {
-    setTeamMembers((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, name, role } : m))
-    );
-    showToast('Data anggota tim diperbarui.');
-  };
-
-  const updateContactInfo = (email: string, instagram: string) => {
-    setContactInfo({ email, instagram });
-    showToast('Informasi kontak diperbarui.');
-  };
-
   const resetDemoData = () => {
     Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
     setUsers(DEMO_USERS);
@@ -730,10 +713,8 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
     setTransactions(INITIAL_TRANSACTIONS);
     setPressReleases(INITIAL_PRESS_RELEASES);
     setNotifications(INITIAL_NOTIFICATIONS);
-    setTeamMembers(INITIAL_TEAM);
-    setContactInfo({ email: 'sevorteam@gmail.com', instagram: '@unjverse' });
     setPendingAction(null);
-    showToast('Seluruh data demo berhasil direset ke kondisi awal.');
+    showToast('Data berhasil direset ke kondisi awal.');
   };
 
   return (
@@ -741,14 +722,15 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         users,
         currentUser,
+        isGuest,
+        isVisitor,
+        isOrganizer,
         events,
         savedEvents,
         tickets,
         transactions,
         pressReleases,
         notifications,
-        teamMembers,
-        contactInfo,
         pendingAction,
         toastMessage,
         setPendingAction,
@@ -768,8 +750,6 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         markNotificationRead,
         markAllNotificationsRead,
         addNotification,
-        updateTeamMember,
-        updateContactInfo,
         resetDemoData,
       }}
     >
@@ -778,7 +758,7 @@ export const UnjverseProvider: React.FC<{ children: React.ReactNode }> = ({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B2E22] text-white px-5 py-3 rounded-xl shadow-xl border border-[#F7DC3D]/40 text-sm font-medium flex items-center gap-2.5 max-w-[92vw]"
+          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B2E22] text-white px-5 py-3 rounded-2xl shadow-xl border border-[#F7DC3D]/40 text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-[90vw]"
         >
           <span className="w-2 h-2 rounded-full bg-[#F7DC3D] shrink-0" />
           <span>{toastMessage}</span>
